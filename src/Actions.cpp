@@ -34,6 +34,12 @@ namespace {
     GWCA_LOOKUP(DestroyItemFunction, Function,
                 {.pattern = "\x83\x78\x08\x00\x75\x00\xFF\x30\xE8\x00\x00\x00\x00\x50\xE8", .mask = "xxx?x?xxx????xx", .offset = 14, .step = Step::NearCall});
 
+    // What the original GWCA called DropItem: a small wrapper, `call state; cmp eax, 1; jnz; push eax; push [ebp+8];
+    // call drop`, which drops the item if the client is in the right state (the drop itself then gets (item, 1)).
+    // Same function, same behaviour; its old caller pattern became ambiguous, its own body is unique.
+    GWCA_LOOKUP(DropItemFunction, Function,
+                {.pattern = "\x55\x8B\xEC\xE8\x00\x00\x00\x00\x83\xF8\x01\x75\x0C\x50\xFF\x75\x08\xE8", .mask = "xxxx????xxxxxxxxxx"});
+
     // The party search window's button handler, which adds and kicks heroes.
     GWCA_LOOKUP(PartySearchButtonFunction, Function,
                 {.pattern = "PtSearch.cpp", .step = Step::FunctionStart, .message = "m_activeList == LIST_HEROES", .range = 0x400});
@@ -165,6 +171,12 @@ namespace GW::Items {
     {
         const auto destroy = Function<Id_pt>(DestroyItemFunction);
         return destroy && item_id ? (destroy(item_id), true) : false;
+    }
+
+    extern "C" bool __cdecl GW_Items_DropItem(const Item* item, uint32_t quantity) noexcept
+    {
+        const auto drop = reinterpret_cast<void(__cdecl*)(uint32_t, uint32_t)>(DropItemFunction.Resolve());
+        return drop && item ? (drop(item->item_id, quantity), true) : false;
     }
 
     extern "C" bool __cdecl GW_Items_EquipItem(const Item* item, uint32_t agent_id) noexcept
