@@ -75,9 +75,20 @@ best evidence of how it will survive the next. What that history has shown so fa
 - **Mask what the compiler is free to change** inside patterns: struct offsets (`89 7E ??`) grow with the client's
   structs, and register choices change (`cmp ecx, [X]` in 2024 became `cmp eax, [X]`).
 - **A second anchor** from a different part of the client is worth adding when it is genuinely independent.
+- **Offsets only inside the matched bytes.** To reach something further away, search for its shape from the anchor
+  (a `refine` step with `FindInRange`: "the call after `push 8; push reg`", "the global in the next `cmp reg, [X]`").
+- **Shared assertions:** narrow them with `context` (bytes that must be at a fixed offset from the site, e.g. the
+  `cmp ebx, ??; jae` before it) instead of the line number; `count` declares an anchor that must match N places.
+- **Constants beat code:** seed constants (the label hash), sizes and counts (the skill count after the skill table)
+  survive recompiles that reshuffle the code around them.
+- **Tables are verified, not trusted:** a `Constant` (.rdata) lookup checks its first entries against the headers'
+  layout (`GWCA_LOOKUP_LAYOUT_CHECKED`); clients older than that layout report "older layout", not a failure.
+- **`variant`** marks one of several code shapes across builds, absent in some clients by design; prefer an anchor
+  that works for all shapes where there is one.
 
 Game client backups (e.g. `D:\Spiele\gwclientbackup`) are only ever read in place: never start, modify or overwrite them.
 The tests map them with `DONT_RESOLVE_DLL_REFERENCES`, which runs none of their code.
 
 Tools for finding patterns: `tools/disasm.py` (disassemble around an assertion, a byte pattern or an address in any
-client) and `tools/legacy_scan_report.py` (how the original GWCA's patterns fare on a client).
+client), `tools/relocate.py` (re-find a function of an old client in a newer one through the assertions inside it),
+and `tools/legacy_scan_report.py` (how the original GWCA's patterns fare on a client).
