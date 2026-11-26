@@ -4,6 +4,8 @@
 #include "Internal.h"
 #include "Lookup.h"
 
+#include <cstring>
+
 namespace {
     using namespace GW::UI;
     using GWCAOpen::Step;
@@ -28,16 +30,40 @@ namespace {
     GWCA_LOOKUP_REFINED(GetChildFrameIdFunction, Function, ChildFrameIdCall,
                         {.pattern = "CtlView.cpp", .message = "pageId"});
 
-    // SendFrameUIMessageById(frame_id, message, wParam, lParam): asserts the frame id, and the message against the
-    // client's frame message count, which grows with most updates. That assertion is shared by three functions; this
-    // one compares the message in ebx: `cmp ebx, count; jae; push line` right before it (count masked).
-    GWCA_LOOKUP(SendFrameUIMessageByIdFunction, Function,
-                {.pattern = "FrApi.cpp", .step = Step::FunctionStart, .message = "msgId >= FRAME_MSG_EX", .range = 0x60,
-                 .context = "\x83\xFB\x00\x73\x14\x68", .context_mask = "xx?xxx", .context_offset = -10});
+    // SendFrameUIMessageById(frame_id, message, wParam, lParam) accepts only the extended frame messages: it asserts
+    // the message is at least the first extended one (FRAME_MSG_EX, 56h now). Basic messages such as key presses (20h)
+    // have to go to a frame's callbacks directly, through the function it calls after its checks:
+    // `lea ecx, [frame + callbacks]; ...; call SendFrameUIMessage` (thiscall), where the lea also says where a frame
+    // keeps its callbacks. The assertion is shared by three functions; this one compares the message in ebx.
+    struct FrameSender {
+        uintptr_t function = 0;
+        uint32_t callbacks_offset = 0;
+    };
+
+    FrameSender ReadFrameSender(const uintptr_t by_id)
+    {
+        const auto lea = by_id ? GW::Scanner::FindInRange("\x8D\x88", "xx", 0, by_id, by_id + 0x80) : 0;
+        const auto lea_bytes = lea ? GWCAOpen::FileBytes(lea, 6) : nullptr;
+        if (!lea_bytes) {
+            return {};
+        }
+        const auto call = GW::Scanner::FindInRange("\xE8", "x", 0, lea + 6, lea + 6 + 0x10);
+        FrameSender sender;
+        sender.function = call ? GW::Scanner::FunctionFromNearCall(call, true) : 0;
+        memcpy(&sender.callbacks_offset, lea_bytes + 2, 4);
+        return sender;
+    }
+
+    uintptr_t SenderFromById(const uintptr_t by_id) { return ReadFrameSender(by_id).function; }
+
+    constexpr GWCAOpen::Anchor by_id_assertion = {.pattern = "FrApi.cpp", .step = Step::FunctionStart, .message = "msgId >= FRAME_MSG_EX", .range = 0x60,
+                                                  .context = "\x83\xFB\x00\x73\x14\x68", .context_mask = "xx?xxx", .context_offset = -10};
+    GWCA_LOOKUP(SendFrameUIMessageByIdFunction, Function, by_id_assertion);
+    GWCA_LOOKUP_REFINED(SendFrameUIMessageFunction, Function, SenderFromById, by_id_assertion);
 
     using HashLabel_pt = uint32_t(__cdecl*)(const wchar_t* text, int length);
     using GetChildFrameId_pt = uint32_t(__cdecl*)(uint32_t parent_id, uint32_t child_offset);
-    using SendFrameUIMessageById_pt = void(__cdecl*)(uint32_t frame_id, UIMessage message, void* wParam, void* lParam);
+    using SendFrameUIMessage_pt = void(__fastcall*)(void* callbacks, void* edx, UIMessage message, void* wParam, void* lParam);
 
     bool IsValid(const Frame* frame) { return frame && reinterpret_cast<uintptr_t>(frame) != static_cast<uintptr_t>(-1); }
 
@@ -112,16 +138,20 @@ namespace GW::UI {
         return IsValid(frame) ? frame->relation.GetParent() : nullptr;
     }
 
-    // Through the client's by-id sender: it finds the frame's callbacks itself, so no frame layout is assumed.
+    // To the frame's callbacks, like the original GWCA, so basic messages (keys) work as well as extended ones.
     // TODO: frame message callbacks (RegisterFrameUIMessageCallback) need a hook here; nothing uses them yet.
     extern "C" bool __cdecl GW_UI_SendFrameUIMessage(UI::Frame* frame, UI::UIMessage message_id, void* wParam, void* lParam) noexcept
     {
-        const auto send = reinterpret_cast<SendFrameUIMessageById_pt>(SendFrameUIMessageByIdFunction.Resolve());
-        if (!send || !IsValid(frame)) {
+        static const auto sender = ReadFrameSender(SendFrameUIMessageByIdFunction.Resolve());
+        if (!sender.function || !IsValid(frame)) {
+            return false;
+        }
+        auto& callbacks = *reinterpret_cast<GW::Array<void*>*>(reinterpret_cast<uintptr_t>(frame) + sender.callbacks_offset);
+        if (!callbacks.size()) {
             return false;
         }
         GW::Hook::EnterHook();
-        send(frame->frame_id, message_id, wParam, lParam);
+        reinterpret_cast<SendFrameUIMessage_pt>(sender.function)(&callbacks, nullptr, message_id, wParam, lParam);
         GW::Hook::LeaveHook();
         return true;
     }
