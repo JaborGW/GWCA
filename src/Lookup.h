@@ -17,6 +17,7 @@ namespace GWCAOpen {
         Function, // start of a function
         Data,     // pointer into .data (a global)
         Code,     // any address inside .text (e.g. an instruction to patch)
+        Constant, // pointer into .rdata (a constant table, e.g. skill data)
     };
 
     enum class Step {
@@ -50,6 +51,9 @@ namespace GWCAOpen {
         Anchor anchors[3];
         // Optional extra step on the resolved address (e.g. a pointer inside a function the anchors found).
         uintptr_t (*refine)(uintptr_t) = nullptr;
+        // The refine step checks the client's data against the headers' layouts, so it fails on clients older than
+        // the headers: the pattern tests report that as "older layout", not as a broken lookup.
+        bool layout_checked = false;
 
         uintptr_t Resolve() const;               // first anchor that resolves, refined, or 0; cached after success
         mutable std::atomic<uintptr_t> cached{0};
@@ -79,4 +83,7 @@ namespace GWCAOpen {
     static const ::GWCAOpen::Register id##_registration{id}
 #define GWCA_LOOKUP_REFINED(id, kind, refine, ...) \
     const ::GWCAOpen::Lookup id{#id, ::GWCAOpen::Kind::kind, {__VA_ARGS__}, refine}; \
+    static const ::GWCAOpen::Register id##_registration{id}
+#define GWCA_LOOKUP_LAYOUT_CHECKED(id, kind, refine, ...) \
+    const ::GWCAOpen::Lookup id{#id, ::GWCAOpen::Kind::kind, {__VA_ARGS__}, refine, true}; \
     static const ::GWCAOpen::Register id##_registration{id}

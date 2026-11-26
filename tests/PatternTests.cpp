@@ -27,6 +27,7 @@ namespace {
             case Kind::Function: return "function";
             case Kind::Data: return "data";
             case Kind::Code: return "code";
+            case Kind::Constant: return "constant";
         }
         return "?";
     }
@@ -37,6 +38,7 @@ namespace {
             case Kind::Function: return IsFunctionStart(address);
             case Kind::Data: return GW::Scanner::IsValidPtr(address, GW::Section_DATA);
             case Kind::Code: return GW::Scanner::IsValidPtr(address, GW::Section_TEXT);
+            case Kind::Constant: return GW::Scanner::IsValidPtr(address, GW::Section_RDATA);
         }
         return false;
     }
@@ -53,6 +55,14 @@ namespace {
         lookup.cached.store(0);
         const auto result = lookup.Resolve();
         if (!result) {
+            if (lookup.layout_checked) {
+                for (const auto& anchor : lookup.anchors) {
+                    if (const auto unchecked = ResolveAnchor(anchor); unchecked && CountAnchor(anchor) == anchor.count && IsKind(lookup.kind, unchecked)) {
+                        detail = "rva " + Hex(unchecked - module) + ": anchor ok, data layout older than the headers";
+                        return Status::Passed;
+                    }
+                }
+            }
             detail = "nothing resolves";
             return Status::Failed;
         }
