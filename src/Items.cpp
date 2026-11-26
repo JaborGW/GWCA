@@ -85,4 +85,11 @@ namespace GW::Items {
         const auto items = item_id ? GW_Items_GetItemArray() : nullptr;
         return items && item_id < items->size() ? items->at(item_id) : nullptr;
     }
+
+    // Through the client's UseItem, so with our hook in, kSendUseItem callbacks see it like a click.
+    extern "C" bool __cdecl GW_Items_UseItem(const Item* item) noexcept
+    {
+        const auto use = reinterpret_cast<UseItem_pt>(UseItemFunction.Resolve());
+        return use && item ? (use(item->item_id), true) : false;
+    }
 }

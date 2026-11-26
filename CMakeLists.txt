@@ -33,7 +33,7 @@ target_include_directories(gwca_core PUBLIC include src "${GENERATED}")
 # dll binds to itself; only GWCA_API changes, to export the C functions instead of importing them.
 target_compile_definitions(gwca_core PUBLIC "GWCA_API=__attribute__((dllexport))" NOMINMAX WIN32_LEAN_AND_MEAN)
 target_compile_options(gwca_core PUBLIC -Wno-unused-parameter -Wno-microsoft-cast -Wno-return-type-c-linkage)
-target_link_libraries(gwca_core PUBLIC minhook)
+target_link_libraries(gwca_core PUBLIC minhook winmm)
 
 add_library(gwca_open SHARED "${GENERATED}/Stubs.cpp")
 set_target_properties(gwca_open PROPERTIES PREFIX "")
