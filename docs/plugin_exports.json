@@ -1,0 +1,622 @@
+{
+ "GW_Agents_ChangeTarget": [
+  "GWSplits",
+  "SpeedrunScriptingTools",
+  "TargetEverything"
+ ],
+ "GW_Agents_GetAgentArray": [
+  "DhuumCalculator",
+  "GWSplits",
+  "PitsSoulsWindow",
+  "SpeedrunScriptingTools",
+  "TargetEverything"
+ ],
+ "GW_Agents_GetAgentByID": [
+  "DhuumCalculator",
+  "GWSplits",
+  "ProjectileIndicator",
+  "RawDialogs",
+  "ShadowstepPredictor",
+  "SkinChanger",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Agents_GetAgentEncNameByAgent": [
+  "TargetEverything"
+ ],
+ "GW_Agents_GetAgentIdByLoginNumber": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Agents_GetControlledCharacter": [
+  "DeathPenaltyTimer",
+  "FlatBowRangeIndicator",
+  "Follow",
+  "GWSplits",
+  "LeechSignetCancel",
+  "PathingVisualizer",
+  "ProjectileIndicator",
+  "ShadowstepPredictor",
+  "SkinChanger",
+  "SpeedrunScriptingTools",
+  "TargetEverything"
+ ],
+ "GW_Agents_GetControlledCharacterId": [
+  "GWSplits",
+  "ShadowstepPredictor",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Agents_GetHeroAgentID": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Agents_GetMapAgentByID": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Agents_GetNPCByID": [
+  "GWSplits",
+  "SkinChanger",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Agents_GetTargetAsAgentLiving": [
+  "FlatBowRangeIndicator",
+  "Follow",
+  "GWSplits",
+  "PathingVisualizer",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Agents_GetTargetId": [
+  "RawDialogs",
+  "ShadowstepPredictor",
+  "SkinChanger",
+  "TargetEverything"
+ ],
+ "GW_Agents_InteractAgent": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Agents_IsObserving": [
+  "PathingVisualizer",
+  "ProjectileIndicator"
+ ],
+ "GW_Agents_Move": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Agents_SendDialog": [
+  "DialogsWindow",
+  "GWSplits",
+  "RawDialogs",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_CameraMgr_GetCamera": [
+  "GWSplits",
+  "PathingVisualizer",
+  "ProjectileIndicator",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Chat_CreateCommand": [
+  "AgentPopTimer",
+  "DeathPenaltyTimer",
+  "DhuumCalculator",
+  "DialogsWindow",
+  "FlatBowRangeIndicator",
+  "Follow",
+  "GWSplits",
+  "LeechSignetCancel",
+  "PathingVisualizer",
+  "PitsSoulsWindow",
+  "ProjectileIndicator",
+  "RawDialogs",
+  "ShadowstepPredictor",
+  "SkinChanger",
+  "Slowload",
+  "SpeedrunScriptingTools",
+  "TargetEverything"
+ ],
+ "GW_Chat_DeleteCommand": [
+  "AgentPopTimer",
+  "DeathPenaltyTimer",
+  "DhuumCalculator",
+  "DialogsWindow",
+  "FlatBowRangeIndicator",
+  "Follow",
+  "GWSplits",
+  "LeechSignetCancel",
+  "PathingVisualizer",
+  "PitsSoulsWindow",
+  "ProjectileIndicator",
+  "RawDialogs",
+  "ShadowstepPredictor",
+  "SkinChanger",
+  "Slowload",
+  "SpeedrunScriptingTools",
+  "TargetEverything"
+ ],
+ "GW_Chat_GetIsTyping": [
+  "GWSplits",
+  "Slowload",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Chat_SendChatChannelA": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Chat_WriteChat": [
+  "AgentPopTimer",
+  "DeathPenaltyTimer",
+  "DhuumCalculator",
+  "DialogsWindow",
+  "FlatBowRangeIndicator",
+  "Follow",
+  "GWSplits",
+  "PathingVisualizer",
+  "PitsSoulsWindow",
+  "ProjectileIndicator",
+  "RawDialogs",
+  "ShadowstepPredictor",
+  "SkinChanger",
+  "Slowload",
+  "SpeedrunScriptingTools",
+  "TargetEverything"
+ ],
+ "GW_Effect_GetTimeRemaining": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Effects_DropBuff": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Effects_GetPlayerBuffBySkillId": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Effects_GetPlayerBuffs": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Effects_GetPlayerEffectBySkillId": [
+  "DhuumCalculator",
+  "GWSplits",
+  "ShadowstepPredictor",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_FatalAssert": [
+  "DhuumCalculator",
+  "GWSplits",
+  "PathingVisualizer",
+  "SkinChanger",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_GameThread_Enqueue": [
+  "AgentPopTimer",
+  "DeathPenaltyTimer",
+  "DhuumCalculator",
+  "DialogsWindow",
+  "FlatBowRangeIndicator",
+  "Follow",
+  "GWSplits",
+  "LeechSignetCancel",
+  "PathingVisualizer",
+  "PitsSoulsWindow",
+  "ProjectileIndicator",
+  "RawDialogs",
+  "ShadowstepPredictor",
+  "SkinChanger",
+  "Slowload",
+  "SpeedrunScriptingTools",
+  "TargetEverything"
+ ],
+ "GW_GameThread_IsInGameThread": [
+  "DialogsWindow",
+  "GWSplits",
+  "ProjectileIndicator",
+  "RawDialogs",
+  "SkinChanger",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_GetAgentContext": [
+  "PathingVisualizer"
+ ],
+ "GW_GetCharContext": [
+  "DhuumCalculator",
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_GetDistance2D": [
+  "FlatBowRangeIndicator",
+  "GWSplits",
+  "PitsSoulsWindow",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_GetGameContext": [
+  "SkinChanger"
+ ],
+ "GW_GetNorm2D": [
+  "GWSplits",
+  "ProjectileIndicator",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_GetWorldContext": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Hook_CreateHook": [
+  "TargetEverything"
+ ],
+ "GW_Hook_DisableHooks": [
+  "TargetEverything"
+ ],
+ "GW_Hook_EnableHooks": [
+  "TargetEverything"
+ ],
+ "GW_Hook_EnterHook": [
+  "TargetEverything"
+ ],
+ "GW_Hook_LeaveHook": [
+  "TargetEverything"
+ ],
+ "GW_Hook_RemoveHook": [
+  "TargetEverything"
+ ],
+ "GW_Items_DestroyItem": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Items_DropItem": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Items_EquipItem": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Items_GetBag": [
+  "GWSplits",
+  "SkinChanger",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Items_GetItemById": [
+  "AgentPopTimer",
+  "GWSplits",
+  "SkinChanger",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Items_MoveItem": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Items_UseItem": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Map_GetFoesToKill": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Map_GetInstanceTime": [
+  "DhuumCalculator",
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Map_GetInstanceType": [
+  "AgentPopTimer",
+  "DeathPenaltyTimer",
+  "DhuumCalculator",
+  "GWSplits",
+  "PathingVisualizer",
+  "ProjectileIndicator",
+  "ShadowstepPredictor",
+  "SkinChanger",
+  "Slowload",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Map_GetMapID": [
+  "DhuumCalculator",
+  "GWSplits",
+  "PathingVisualizer",
+  "ProjectileIndicator",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Map_GetMapInfo": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Map_GetPathingMap": [
+  "PathingVisualizer",
+  "ProjectileIndicator",
+  "ShadowstepPredictor"
+ ],
+ "GW_Map_QueryAltitude": [
+  "FlatBowRangeIndicator",
+  "PathingVisualizer",
+  "ProjectileIndicator"
+ ],
+ "GW_MemoryMgr_GetGWWindowHandle": [
+  "AgentPopTimer",
+  "DeathPenaltyTimer",
+  "DhuumCalculator",
+  "DialogsWindow",
+  "FlatBowRangeIndicator",
+  "Follow",
+  "GWSplits",
+  "LeechSignetCancel",
+  "PathingVisualizer",
+  "PitsSoulsWindow",
+  "ProjectileIndicator",
+  "RawDialogs",
+  "ShadowstepPredictor",
+  "SkinChanger",
+  "Slowload",
+  "SpeedrunScriptingTools",
+  "TargetEverything"
+ ],
+ "GW_PartyMgr_AddHero": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_PartyMgr_GetAgentAttributes": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_PartyMgr_GetPartyInfo": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_PartyMgr_GetPartyPlayerCount": [
+  "DhuumCalculator"
+ ],
+ "GW_PartyMgr_GetPartySize": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_PartyMgr_KickAllHeroes": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_PartyMgr_KickHero": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_PlayerMgr_GetPlayerByID": [
+  "SkinChanger"
+ ],
+ "GW_QuestMgr_AbandonQuest": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_QuestMgr_GetQuest": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_QuestMgr_GetQuestLog": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_QuestMgr_RequestQuestInfo": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Render_GetFieldOfView": [
+  "PathingVisualizer",
+  "ProjectileIndicator"
+ ],
+ "GW_Render_GetViewportHeight": [
+  "PathingVisualizer",
+  "ProjectileIndicator"
+ ],
+ "GW_Render_GetViewportWidth": [
+  "PathingVisualizer",
+  "ProjectileIndicator"
+ ],
+ "GW_Scanner_FindAssertion": [
+  "RawDialogs"
+ ],
+ "GW_Scanner_FindNth": [
+  "DialogsWindow",
+  "GWSplits",
+  "RawDialogs",
+  "ShadowstepPredictor",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Scanner_IsValidPtr": [
+  "DialogsWindow",
+  "GWSplits",
+  "RawDialogs",
+  "ShadowstepPredictor",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_SkillbarMgr_DecodeSkillTemplate": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_SkillbarMgr_GetPlayerSkillbar": [
+  "GWSplits",
+  "ShadowstepPredictor",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_SkillbarMgr_GetSkillConstantData": [
+  "GWSplits",
+  "ProjectileIndicator",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_SkillbarMgr_GetSkillSlot": [
+  "ShadowstepPredictor"
+ ],
+ "GW_SkillbarMgr_GetSkillbarArray": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_SkillbarMgr_LoadSkillTemplate": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_SkillbarMgr_UseSkill": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_SkillbarSkill_GetRecharge": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_Skillbar_GetSkillById": [
+  "GWSplits",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_StoC_EmulatePacket": [
+  "SkinChanger",
+  "Slowload"
+ ],
+ "GW_StoC_RegisterPacketCallback": [
+  "AgentPopTimer",
+  "DeathPenaltyTimer",
+  "DhuumCalculator",
+  "GWSplits",
+  "LeechSignetCancel",
+  "PitsSoulsWindow",
+  "ProjectileIndicator",
+  "ShadowstepPredictor",
+  "SkinChanger",
+  "Slowload",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_StoC_RemoveCallbackNative": [
+  "AgentPopTimer",
+  "DeathPenaltyTimer",
+  "DhuumCalculator",
+  "GWSplits",
+  "LeechSignetCancel",
+  "PitsSoulsWindow",
+  "ProjectileIndicator",
+  "ShadowstepPredictor",
+  "SkinChanger",
+  "Slowload",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_StoC_RemoveCallbacksNative": [
+  "DhuumCalculator",
+  "GWSplits",
+  "ShadowstepPredictor",
+  "SkinChanger",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_UI_AsyncDecodeStrToBuffer": [
+  "GWSplits",
+  "ProjectileIndicator",
+  "SkinChanger",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_UI_AsyncDecodeStrWithCallback": [
+  "AgentPopTimer",
+  "DeathPenaltyTimer",
+  "DhuumCalculator",
+  "DialogsWindow",
+  "FlatBowRangeIndicator",
+  "Follow",
+  "GWSplits",
+  "LeechSignetCancel",
+  "PathingVisualizer",
+  "PitsSoulsWindow",
+  "ProjectileIndicator",
+  "RawDialogs",
+  "ShadowstepPredictor",
+  "SkinChanger",
+  "Slowload",
+  "SpeedrunScriptingTools",
+  "TargetEverything"
+ ],
+ "GW_UI_EncStrToUInt32": [
+  "AgentPopTimer",
+  "DeathPenaltyTimer",
+  "DhuumCalculator",
+  "DialogsWindow",
+  "FlatBowRangeIndicator",
+  "Follow",
+  "GWSplits",
+  "LeechSignetCancel",
+  "PathingVisualizer",
+  "PitsSoulsWindow",
+  "ProjectileIndicator",
+  "RawDialogs",
+  "ShadowstepPredictor",
+  "SkinChanger",
+  "Slowload",
+  "SpeedrunScriptingTools",
+  "TargetEverything"
+ ],
+ "GW_UI_FramePosition_GetSizeOnScreenNative": [
+  "ShadowstepPredictor"
+ ],
+ "GW_UI_FramePosition_GetTopLeftOnScreenNative": [
+  "ShadowstepPredictor"
+ ],
+ "GW_UI_GetChildFrame": [
+  "ShadowstepPredictor"
+ ],
+ "GW_UI_GetFrameByLabel": [
+  "ShadowstepPredictor"
+ ],
+ "GW_UI_Keydown": [
+  "Follow"
+ ],
+ "GW_UI_Keypress": [
+  "GWSplits",
+  "LeechSignetCancel",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_UI_RegisterUIMessageCallback": [
+  "AgentPopTimer",
+  "DialogsWindow",
+  "GWSplits",
+  "ShadowstepPredictor",
+  "SkinChanger",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_UI_RemoveUIMessageCallbackNative": [
+  "AgentPopTimer",
+  "DialogsWindow",
+  "GWSplits",
+  "ShadowstepPredictor",
+  "SkinChanger",
+  "SpeedrunScriptingTools"
+ ],
+ "GW_UI_SendUIMessage": [
+  "AgentPopTimer",
+  "DeathPenaltyTimer",
+  "DhuumCalculator",
+  "DialogsWindow",
+  "FlatBowRangeIndicator",
+  "Follow",
+  "GWSplits",
+  "LeechSignetCancel",
+  "PathingVisualizer",
+  "PitsSoulsWindow",
+  "ProjectileIndicator",
+  "RawDialogs",
+  "ShadowstepPredictor",
+  "SkinChanger",
+  "Slowload",
+  "SpeedrunScriptingTools",
+  "TargetEverything"
+ ],
+ "GW_UI_UInt32ToEncStr": [
+  "AgentPopTimer",
+  "DeathPenaltyTimer",
+  "DhuumCalculator",
+  "DialogsWindow",
+  "FlatBowRangeIndicator",
+  "Follow",
+  "GWSplits",
+  "LeechSignetCancel",
+  "PathingVisualizer",
+  "PitsSoulsWindow",
+  "ProjectileIndicator",
+  "RawDialogs",
+  "ShadowstepPredictor",
+  "SkinChanger",
+  "Slowload",
+  "SpeedrunScriptingTools",
+  "TargetEverything"
+ ]
+}

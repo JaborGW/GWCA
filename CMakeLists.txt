@@ -1,41 +1,44 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.24)
+project(gwca_open LANGUAGES C CXX)
 
-project(GWCA)
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/bin/$<CONFIG>")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/bin/$<CONFIG>")
 
-if(CMAKE_SIZEOF_VOID_P EQUAL 8)
-    message(FATAL_ERROR "You are configuring a 64bit build, this is not supported. Run cmake with `-A Win32`")
-endif()
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
-set_property(GLOBAL PROPERTY USE_FOLDERS ON)
+add_library(minhook STATIC
+    Dependencies/minhook/src/buffer.c
+    Dependencies/minhook/src/hook.c
+    Dependencies/minhook/src/trampoline.c
+    Dependencies/minhook/src/hde/hde32.c)
+target_include_directories(minhook PUBLIC Dependencies/minhook/include)
 
-set(GWCA_FOLDER "${CMAKE_CURRENT_LIST_DIR}/")
-list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/cmake/")
+# Every export src/ doesn't define yet gets a stub, so consumers bind (BindGWCA needs all of them) and fail softly.
+file(GLOB_RECURSE GWCA_SOURCES CONFIGURE_DEPENDS src/*.cpp src/*.h)
+file(GLOB_RECURSE GWCA_HEADERS CONFIGURE_DEPENDS include/*.h)
+set(GENERATED "${PROJECT_BINARY_DIR}/generated")
+file(MAKE_DIRECTORY "${GENERATED}")
+add_custom_command(
+    OUTPUT "${GENERATED}/Stubs.cpp" "${GENERATED}/GWCA_All.h"
+    COMMAND Python3::Interpreter "${PROJECT_SOURCE_DIR}/tools/gen_exports.py" "${PROJECT_SOURCE_DIR}/include" "${PROJECT_SOURCE_DIR}/src" "${GENERATED}/Stubs.cpp"
+    DEPENDS "${PROJECT_SOURCE_DIR}/tools/gen_exports.py" ${GWCA_SOURCES} ${GWCA_HEADERS}
+    COMMENT "generating export stubs"
+    VERBATIM)
 
-add_subdirectory(Dependencies)
+add_library(gwca_core OBJECT ${GWCA_SOURCES} "${GENERATED}/GWCA_All.h")
+target_include_directories(gwca_core PUBLIC include src "${GENERATED}")
+# Built like a consumer (no GWCA_BUILD_EXPORTS), so the headers' inline C++ wrappers exist and call through the table the
+# dll binds to itself; only GWCA_API changes, to export the C functions instead of importing them.
+target_compile_definitions(gwca_core PUBLIC "GWCA_API=__attribute__((dllexport))" NOMINMAX WIN32_LEAN_AND_MEAN)
+target_compile_options(gwca_core PUBLIC -Wno-unused-parameter -Wno-microsoft-cast -Wno-return-type-c-linkage)
+target_link_libraries(gwca_core PUBLIC minhook)
 
-add_library(gwca)
-file(GLOB SOURCES
-    "source/stdafx.h"
-    "source/*.cpp"
-    "include/gwca/constants/*.h"
-    "include/gwca/context/*.h"
-    "include/gwca/gamecontainers/*.h"
-    "include/gwca/gameentities/*.h"
-    "include/gwca/managers/*.h"
-    "include/gwca/packets/*.h"
-    "include/gwca/utilities/*.h")
-source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}" FILES ${SOURCES})
-target_sources(gwca PRIVATE ${SOURCES})
-target_compile_features(gwca PUBLIC cxx_std_17)
+add_library(gwca_open SHARED "${GENERATED}/Stubs.cpp")
+set_target_properties(gwca_open PROPERTIES PREFIX "")
+# Object library, so every export (and DllMain) ends up in the dll; the pattern tests link the same objects.
+target_link_libraries(gwca_open PRIVATE gwca_core)
 
-target_precompile_headers(gwca PRIVATE "source/stdafx.h")
-target_include_directories(gwca PUBLIC "include/")
-
-target_link_libraries(gwca PUBLIC
-	directx
-    minhook)
-
-if(${CMAKE_PROJECT_NAME} STREQUAL ${PROJECT_NAME})
-	include(imgui)
-	add_subdirectory(Examples)
-endif()
+enable_testing()
+add_subdirectory(tests)

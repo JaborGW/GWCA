@@ -1,52 +1,83 @@
-# GWCA #
+# gwca_open
 
-A C++ API to interface with the Guild Wars client.
+An open-source reimplementation of GWCA 4.13.1's C interface, built from the original open GWCA (branch `master`,
+also at https://github.com/JaborGW/GWCA) and the current GWCA headers. It doesn't have to match the closed `gwca.dll`
+byte for byte: it exports the same C functions with the same headers, so anything built against GWCA 4.13.1 binds to
+`gwca_open.dll` unchanged.
 
-### Team ###
+The first goal is everything the speedrun plugins use, running alongside the toolbox's own closed GWCA: the toolbox
+keeps `gwca.dll`, the plugins bind `gwca_open.dll`. [docs/coverage.md](docs/coverage.md) shows how far along that is.
 
-https://github.com/orgs/gwdevhub/people
+### Credits
 
-### Credits to: ###
+ACB, Harboe: the original GWCA project, where most agent array and CtoS functions come from.
+ACB, \_rusty, miracle444: GWLP:R work on StoC packets; the StoC handler derives from the GWLP Dumper.
+Miracle444, TheArkanaProject: the GWA2 project.
 
-ACB, Harboe - For their work in the original GWCA project, most agentarray and ctogs functions are derived from this work
-ACB, _rusty, miracle444 - GWLP:R work with StoC packets, StoC handler derived form the GWLP Dumper
-Miracle444, TheArkanaProject - Work done in the GWA2 Project.
-
-### Usage with cmake ###
-
-Using cmake makes using GWCA simple:
-
-```cmake
-include_guard()
-include(FetchContent)
-
-FetchContent_Declare(
-  gwca
-  GIT_REPOSITORY https://github.com/gwdevhub/gwca
-  GIT_TAG master
-)
-FetchContent_GetProperties(gwca)
-FetchContent_Populate(gwca)
-
-add_subdirectory(${gwca_SOURCE_DIR} EXCLUDE_FROM_ALL)
-```
-
-Then you can reference GWCA in your own project.
-
-### Usage without cmake ###
-
-Start up a project in Visual Studio and init a git repo inside for it. Then use:
+## Layout
 
 ```
-git submodule add https://github.com/gwdevhub/GWCA
+include/GWCA/        the GWCA 4.13.1 headers: the API, unchanged
+src/                 the implementation, one file per area (Agents, Chat, UI, ...)
+src/Lookup.h         every address found in the client is a registered Lookup (see below)
+tools/gen_exports.py generates a stub for every export src/ doesn't implement (run by the build)
+tests/BindTest.cpp   loads gwca_open.dll like a consumer and binds all 550 exports
+tests/PatternTests   runs every Lookup against client binaries offline
+docs/coverage.md     which plugin needs what, and what's done (tools/coverage_report.py)
+test-data/Gw.exe     (git-ignored) the client the tests run against; never commit a client
 ```
 
-To clone the repo. From here, include the project (.vcxproj) in your solution using Add->Existing project, add a dependency to your main project, And add the project as a reference in your main project. Now when your main project compiles, GWCA++ will compile into it. From here just include "APIMain.h" into your main file.
+## Building
 
-### Usage in code ###
+```
+python build.py                 # release: bin/Release/gwca_open.dll, then the tests
+python build.py --preset debug
+```
 
-You must always start with calling the GW::Initialize() function, this function is what scans memory and places hooks.
-From there you can retrieve different submodules such as Agents, Items, Skillbar, Effects, Map, etc.
-To terminate GWCA, remove all of your own hooks and then call GW::Terminate.
+llvm-mingw comes from `LLVM_MINGW_ROOT` or a GWToolboxpp checkout next to this one; Ninja from the PATH or Visual Studio.
 
-To get more insights into use of GWCA, check out the [GWToolbox](https://github.com/gwdevhub/GWToolboxpp) project.
+## How it works
+
+- **Exports.** Every native export of `RuntimeLayout.h` exists. Unported ones are generated stubs: they log their name
+  once (OutputDebugString) and return zero, so a consumer binds and fails softly instead of refusing to load.
+- **Inside the dll** code calls the headers' own inline wrappers (`GW::Agents::GetAgentArray()`), which go through the
+  same call table consumers use: `DllMain` binds the dll to itself.
+- **Scanning** reads a fresh image mapping of `Gw.exe` from disk, not the module in memory, so another library's hooks
+  (the toolbox's GWCA) can't hide or alter the bytes a pattern looks for. Results are translated to module addresses.
+- **Hooks** use MinHook, which chains onto a function another library has already hooked. Thunks are followed using the
+  file's bytes, so we never follow a jmp into the other library's detour. The dll pins itself before its first hook and
+  never unhooks: unhooking out of order would restore bytes another library has since hooked over.
+- **Lazy start.** Nothing is scanned or hooked until something needs it.
+- **StoC packets** must be intercepted by hooking the function that dispatches into the game server's handler table,
+  not by swapping table entries as the original GWCA did. Measured in-game (2026-11-26, closed GWCA 4.13.1): the
+  closed GWCA swaps one entry when the toolbox first registers a callback for that packet type and writes the game's
+  handler back when the last one goes. It saves the game's handler, never what is in the table, so the two libraries
+  can't loop, but each of those writes silently drops another library's swapped entry.
+
+## Lookups and their tests
+
+Every client address is a `GWCA_LOOKUP(name, kind, anchors...)` in the file that uses it. The kind is what the
+address must be (function start, `.data` global, `.text` address); each anchor is a byte pattern or an assertion
+(source file + message) plus a step (deref an operand, follow a call, scan back to the function start, find the
+global loaded just before). `gwca_pattern_tests <Gw.exe or folder>` maps each client without running it and checks
+every lookup: it resolves, it's the right kind, and every anchor matches exactly once and agrees.
+
+**Every lookup you add or change gets this coverage automatically, and must pass on every client in the backups**
+(`gwca_pattern_tests D:\Spiele\gwclientbackup`), not just the current one: how a pattern survived past updates is the
+best evidence of how it will survive the next. What that history has shown so far:
+
+- **Anchor on assertions where you can.** File paths change case between builds (`frapi.cpp` became `FrApi.cpp`),
+  so assertion files are matched case-insensitively; messages are stable. Line numbers aren't: leave them out, and if
+  a message is shared by several functions it can't be an anchor.
+- **Scan back to the function start** rather than using a fixed offset from an anchor to a function.
+- **Keep offsets short** and close to the anchor: a fixed offset across unrelated code breaks when that code changes
+  (PreGameContext's `+0x34` held for two years, then moved by two bytes).
+- **Mask what the compiler is free to change** inside patterns: struct offsets (`89 7E ??`) grow with the client's
+  structs, and register choices change (`cmp ecx, [X]` in 2024 became `cmp eax, [X]`).
+- **A second anchor** from a different part of the client is worth adding when it is genuinely independent.
+
+Game client backups (e.g. `D:\Spiele\gwclientbackup`) are only ever read in place: never start, modify or overwrite them.
+The tests map them with `DONT_RESOLVE_DLL_REFERENCES`, which runs none of their code.
+
+Tools for finding patterns: `tools/disasm.py` (disassemble around an assertion, a byte pattern or an address in any
+client) and `tools/legacy_scan_report.py` (how the original GWCA's patterns fare on a client).

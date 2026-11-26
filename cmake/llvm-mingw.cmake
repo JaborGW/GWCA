@@ -1,0 +1,31 @@
+# 32-bit llvm-mingw (clang, lld, libc++). LLVM_MINGW_ROOT comes from the cache or the environment; build.py sets it.
+set(CMAKE_SYSTEM_NAME Windows)
+set(CMAKE_SYSTEM_PROCESSOR x86)
+
+if(NOT LLVM_MINGW_ROOT)
+    set(LLVM_MINGW_ROOT "$ENV{LLVM_MINGW_ROOT}")
+endif()
+if(NOT EXISTS "${LLVM_MINGW_ROOT}/bin")
+    message(FATAL_ERROR "llvm-mingw not found: set LLVM_MINGW_ROOT (got '${LLVM_MINGW_ROOT}')")
+endif()
+set(LLVM_MINGW_ROOT "${LLVM_MINGW_ROOT}" CACHE PATH "llvm-mingw installation")
+set(ENV{LLVM_MINGW_ROOT} "${LLVM_MINGW_ROOT}")
+list(APPEND CMAKE_TRY_COMPILE_PLATFORM_VARIABLES LLVM_MINGW_ROOT)
+if(CMAKE_HOST_WIN32)
+    set(exe ".exe")
+endif()
+set(prefix "${LLVM_MINGW_ROOT}/bin/i686-w64-mingw32-")
+set(CMAKE_C_COMPILER "${prefix}clang${exe}")
+set(CMAKE_CXX_COMPILER "${prefix}clang++${exe}")
+set(CMAKE_RC_COMPILER "${prefix}windres${exe}")
+set(CMAKE_AR "${prefix}ar${exe}")
+set(CMAKE_RANLIB "${prefix}ranlib${exe}")
+
+set(CMAKE_FIND_ROOT_PATH "${LLVM_MINGW_ROOT}/i686-w64-mingw32")
+set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
+
+# Injected into Gw.exe, so the C++ runtime is linked in statically; --pdb= writes a .pdb next to each binary.
+set(CMAKE_C_FLAGS_INIT "-gcodeview -ffunction-sections -fdata-sections")
+set(CMAKE_CXX_FLAGS_INIT "-gcodeview -ffunction-sections -fdata-sections")
+set(CMAKE_EXE_LINKER_FLAGS_INIT "-static -Wl,--pdb=")
+set(CMAKE_SHARED_LINKER_FLAGS_INIT "-static -Wl,--pdb=")

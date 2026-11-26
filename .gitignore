@@ -39,3 +39,8 @@ build/
 
 # VSCode stuff
 .vscode/
+
+# gwca_open
+/build/
+/bin/
+/test-data/
