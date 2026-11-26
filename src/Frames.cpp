@@ -1,0 +1,147 @@
+// UI frames: the client's global frame array, lookup by label (the client's own string hash) and by child slot,
+// frame messages, and key presses (frame messages to the frame that handles the player's control actions).
+#include "GWCA_All.h"
+#include "Internal.h"
+#include "Lookup.h"
+
+namespace {
+    using namespace GW::UI;
+    using GWCAOpen::Step;
+
+    // `mov eax, [frames]` shortly before the FrMsg.cpp "frame" assertion.
+    GWCA_LOOKUP(FrameArrayPointer, Data,
+                {.pattern = "FrMsg.cpp", .offset = -0x14, .step = Step::Deref, .message = "frame"});
+
+    // The client's string hash, which frame labels are stored as. It comes in four variants sharing seed constants
+    // (narrow/wide, case-sensitive or not); labels use the wide case-insensitive one: read a wchar, upper-case a-z.
+    GWCA_LOOKUP(HashLabelFunction, Function,
+                {.pattern = "\x0F\xB7\x0B\x4E\x8B\xC1\x66\x85\xC9\x74\x00\x8D\x48\x9F\x83\xF9\x19\x77\x03\x83\xE8\x20",
+                 .mask = "xxxxxxxxxx?xxxxxxxxxxx", .step = Step::FunctionStart, .range = 0x40});
+
+    // Returns the id of a frame's child in a given slot: called twice right after the CtlView.cpp "pageId" assertion,
+    // `push 0; push 0; push [reg+4]; call`. Searched for: a fixed +19h broke in 2025-12, when an instruction went.
+    uintptr_t ChildFrameIdCall(const uintptr_t assertion)
+    {
+        const auto call = GW::Scanner::FindInRange("\x6A\x00\x6A\x00\xFF\x00\x04\xE8", "xxxxx?xx", 7, assertion, assertion + 0x40);
+        return call ? GW::Scanner::FunctionFromNearCall(call, true) : 0;
+    }
+    GWCA_LOOKUP_REFINED(GetChildFrameIdFunction, Function, ChildFrameIdCall,
+                        {.pattern = "CtlView.cpp", .message = "pageId"});
+
+    // SendFrameUIMessageById(frame_id, message, wParam, lParam): asserts the frame id, and the message against the
+    // client's frame message count, which grows with most updates. That assertion is shared by three functions; this
+    // one compares the message in ebx: `cmp ebx, count; jae; push line` right before it (count masked).
+    GWCA_LOOKUP(SendFrameUIMessageByIdFunction, Function,
+                {.pattern = "FrApi.cpp", .step = Step::FunctionStart, .message = "msgId >= FRAME_MSG_EX", .range = 0x60,
+                 .context = "\x83\xFB\x00\x73\x14\x68", .context_mask = "xx?xxx", .context_offset = -10});
+
+    using HashLabel_pt = uint32_t(__cdecl*)(const wchar_t* text, int length);
+    using GetChildFrameId_pt = uint32_t(__cdecl*)(uint32_t parent_id, uint32_t child_offset);
+    using SendFrameUIMessageById_pt = void(__cdecl*)(uint32_t frame_id, UIMessage message, void* wParam, void* lParam);
+
+    bool IsValid(const Frame* frame) { return frame && reinterpret_cast<uintptr_t>(frame) != static_cast<uintptr_t>(-1); }
+
+    GW::Array<Frame*>* Frames()
+    {
+        const auto address = FrameArrayPointer.Resolve();
+        const auto frames = reinterpret_cast<GW::Array<Frame*>*>(address);
+        return frames && frames->valid() ? frames : nullptr;
+    }
+
+    // The frame that receives the player's control actions (move, cancel, target...): child 6 of "Game".
+    Frame* ControlActionFrame()
+    {
+        return GW::UI::GetChildFrame(GW::UI::GetFrameByLabel(L"Game"), 6);
+    }
+
+    bool SendKey(const UIMessage message, const ControlAction key, Frame* target)
+    {
+        UIPacket::kKeyAction action{};
+        action.gw_key = key;
+        return GW::UI::SendFrameUIMessage(target ? target : ControlActionFrame(), message, &action, nullptr);
+    }
+
+    struct Key {
+        ControlAction key;
+        Frame* target;
+    };
+
+    void __cdecl ReleaseKey(void* context)
+    {
+        const auto key = static_cast<Key*>(context);
+        SendKey(UIMessage::kKeyUp, key->key, key->target);
+        delete key;
+    }
+}
+
+namespace GW::UI {
+    extern "C" Frame* __cdecl GW_UI_GetFrameById(uint32_t frame_id) noexcept
+    {
+        const auto frames = Frames();
+        if (!frames || frame_id >= frames->size()) {
+            return nullptr;
+        }
+        const auto frame = (*frames)[frame_id];
+        return IsValid(frame) ? frame : nullptr;
+    }
+
+    extern "C" Frame* __cdecl GW_UI_GetFrameByLabel(const wchar_t* frame_label) noexcept
+    {
+        const auto hash_label = reinterpret_cast<HashLabel_pt>(HashLabelFunction.Resolve());
+        const auto frames = Frames();
+        if (!hash_label || !frames || !frame_label) {
+            return nullptr;
+        }
+        const auto hash = hash_label(frame_label, -1);
+        for (const auto frame : *frames) {
+            if (IsValid(frame) && frame->relation.frame_hash_id == hash) {
+                return frame;
+            }
+        }
+        return nullptr;
+    }
+
+    extern "C" Frame* __cdecl GW_UI_GetChildFrame(Frame* parent, uint32_t child_offset) noexcept
+    {
+        const auto child_id = reinterpret_cast<GetChildFrameId_pt>(GetChildFrameIdFunction.Resolve());
+        return child_id && IsValid(parent) ? GW_UI_GetFrameById(child_id(parent->frame_id, child_offset)) : nullptr;
+    }
+
+    extern "C" Frame* __cdecl GW_UI_GetParentFrame(Frame* frame) noexcept
+    {
+        return IsValid(frame) ? frame->relation.GetParent() : nullptr;
+    }
+
+    // Through the client's by-id sender: it finds the frame's callbacks itself, so no frame layout is assumed.
+    // TODO: frame message callbacks (RegisterFrameUIMessageCallback) need a hook here; nothing uses them yet.
+    extern "C" bool __cdecl GW_UI_SendFrameUIMessage(UI::Frame* frame, UI::UIMessage message_id, void* wParam, void* lParam) noexcept
+    {
+        const auto send = reinterpret_cast<SendFrameUIMessageById_pt>(SendFrameUIMessageByIdFunction.Resolve());
+        if (!send || !IsValid(frame)) {
+            return false;
+        }
+        GW::Hook::EnterHook();
+        send(frame->frame_id, message_id, wParam, lParam);
+        GW::Hook::LeaveHook();
+        return true;
+    }
+
+    extern "C" bool __cdecl GW_UI_Keydown(ControlAction key, Frame* target) noexcept
+    {
+        return SendKey(UIMessage::kKeyDown, key, target);
+    }
+
+    extern "C" bool __cdecl GW_UI_Keyup(ControlAction key, Frame* target) noexcept
+    {
+        return SendKey(UIMessage::kKeyUp, key, target);
+    }
+
+    // As in the original GWCA: key down now, key up through the game thread (immediately when already on it).
+    extern "C" bool __cdecl GW_UI_Keypress(ControlAction key, Frame* target) noexcept
+    {
+        if (!GW_UI_Keydown(key, target)) {
+            return false;
+        }
+        return GW::GameThread::Enqueue(ReleaseKey, new Key{key, target}, 0);
+    }
+}

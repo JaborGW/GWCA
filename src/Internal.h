@@ -4,6 +4,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <vector>
 
 namespace GWCAOpen {
     // Initialises the scanner on Gw.exe the first time anything needs it (a test initialises it on a mapped client first).
@@ -19,6 +20,10 @@ namespace GWCAOpen {
 namespace GWCAOpen {
     // Counts the client's assertion sites for a message and source file; *first gets the first, at its `mov edx, file`.
     size_t FindAssertions(const char* file, const char* message, uint32_t line, uintptr_t* first);
+    // Every assertion site for a message and source file, at its `mov edx, file`, in address order.
+    std::vector<uintptr_t> AssertionSites(const char* file, const char* message, uint32_t line);
+    // Whether the file's bytes at a module address match a pattern.
+    bool MatchesAt(uintptr_t module_address, const char* pattern, const char* mask);
     // An absolute address as the file encodes it (preferred image base), relocated to the loaded module.
     uintptr_t Relocate(uint32_t encoded);
     // Keeps gwca_open loaded for the rest of the process: called before the first hook.
@@ -28,4 +33,10 @@ namespace GWCAOpen {
     bool RegisterUIMessage(GW::HookEntry* entry, GW::UI::UIMessage message_id, GW::UI::NativeUIMessageCallback callback, void* context, int32_t altitude);
     // Hooks the client's UseItem, which raises kSendUseItem.
     bool EnsureUseItemHook();
+    // Adds a UI message callback without touching the hook (for code that runs while the hook is being installed).
+    bool AddUIMessageCallback(GW::HookEntry* entry, GW::UI::UIMessage message_id, GW::UI::NativeUIMessageCallback callback, void* context, int32_t altitude);
+    // Starts tracking what the client announces in UI messages (Agents.cpp); called once the UI hook is in.
+    void StartUIMessageTrackers();
+    // Installs the SendUIMessage hook (and so the trackers) if nothing has yet.
+    bool EnsureUIHook();
 }

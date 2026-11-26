@@ -1,6 +1,7 @@
 // Agent reads: the agent array global, the controlled character from the world context, and the current target, which
 // the client announces in a kChangeTarget UI message.
 #include "GWCA_All.h"
+#include "Internal.h"
 #include "Lookup.h"
 
 #include <atomic>
@@ -17,8 +18,24 @@ namespace {
                 {.pattern = "\xB9\x00\x00\x00\x00\xA3\x00\x00\x00\x00\xC7\x05\x00\x00\x00\x00\x00\x00\x00\x00\x5D\xE9",
                  .mask = "x????x????xx????xxxxxx", .offset = 6, .step = Step::Deref});
 
+    // The dialog senders are the two cases of a switch on the dialog's kind: `mov [ebx+..], ecx; mov ecx, [ebx+..];
+    // sub ecx, 0; jz gadget; sub ecx, 1; jnz; push eax; call SendAgentDialog; ...; push eax; call SendGadgetDialog`.
+    constexpr const char* dialog_switch =
+        "\x89\x4B\x00\x8B\x4B\x00\x83\xE9\x00\x74\x00\x83\xE9\x01\x0F\x85\x00\x00\x00\x00\x50\xE8\x00\x00\x00\x00\x83\xC4\x04\x5B\x8B\xE5\x5D\xC2\x04\x00\x50\xE8";
+    constexpr const char* dialog_switch_mask = "xx?xx?xxxx?xxxxx????xx????xxxxxxxxxxxx";
+    GWCA_LOOKUP(SendAgentDialogFunction, Function, {.pattern = dialog_switch, .mask = dialog_switch_mask, .offset = 0x15, .step = Step::NearCall});
+    GWCA_LOOKUP(SendGadgetDialogFunction, Function, {.pattern = dialog_switch, .mask = dialog_switch_mask, .offset = 0x25, .step = Step::NearCall});
+
+    // ChangeTarget(target_id, auto_target_id), which asserts in AvSelect.cpp.
+    GWCA_LOOKUP(ChangeTargetFunction, Function,
+                {.pattern = "AvSelect.cpp", .step = Step::FunctionStart, .message = "!(autoAgentId && !ManagerFindAgent(autoAgentId))"});
+
+    using SendDialog_pt = void(__cdecl*)(uint32_t dialog_id);
+    using ChangeTarget_pt = void(__cdecl*)(uint32_t target_id, uint32_t auto_target_id);
+
     std::atomic<uint32_t> target_id = 0;
-    GW::HookEntry change_target_entry;
+    std::atomic<uint32_t> dialog_agent_id = 0;
+    GW::HookEntry tracker_entry;
 
     void __cdecl OnChangeTarget(GW::HookStatus*, GW::UI::UIMessage, void* wParam, void*, void*)
     {
@@ -27,11 +44,43 @@ namespace {
         }
     }
 
-    // The target is only known from the next change after this runs: the client has no simple global for it.
-    void TrackTarget()
+    void __cdecl OnDialogBody(GW::HookStatus*, GW::UI::UIMessage, void* wParam, void*, void*)
     {
-        static const bool registered = GW::UI::RegisterUIMessageCallback(&change_target_entry, GW::UI::UIMessage::kChangeTarget, OnChangeTarget, nullptr, 0x1);
-        (void)registered;
+        if (const auto info = static_cast<GW::UI::DialogBodyInfo*>(wParam)) {
+            dialog_agent_id = info->agent_id;
+        }
+    }
+
+    // GWCA's internal requests, handled after everyone else's callbacks unless one of them blocked it.
+    void __cdecl OnSendDialog(GW::HookStatus* status, GW::UI::UIMessage, void* wParam, void*, void*)
+    {
+        const auto agent = GW::Agents::GetAgentByID(dialog_agent_id);
+        if (status->blocked || !agent) {
+            return;
+        }
+        const auto& lookup = agent->GetIsGadgetType() ? SendGadgetDialogFunction : SendAgentDialogFunction;
+        if (const auto send = reinterpret_cast<SendDialog_pt>(lookup.Resolve())) {
+            send(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(wParam)));
+        }
+    }
+
+    void __cdecl OnSendChangeTarget(GW::HookStatus* status, GW::UI::UIMessage, void* wParam, void*, void*)
+    {
+        const auto packet = static_cast<GW::UI::UIPacket::kSendChangeTarget*>(wParam);
+        const auto change = reinterpret_cast<ChangeTarget_pt>(ChangeTargetFunction.Resolve());
+        if (!status->blocked && packet && change) {
+            change(packet->target_id, packet->auto_target_id);
+        }
+    }
+}
+
+namespace GWCAOpen {
+    void StartUIMessageTrackers()
+    {
+        AddUIMessageCallback(&tracker_entry, GW::UI::UIMessage::kChangeTarget, OnChangeTarget, nullptr, 0x1);
+        AddUIMessageCallback(&tracker_entry, GW::UI::UIMessage::kDialogBody, OnDialogBody, nullptr, 0x1);
+        AddUIMessageCallback(&tracker_entry, GW::UI::UIMessage::kSendDialog, OnSendDialog, nullptr, 0x1);
+        AddUIMessageCallback(&tracker_entry, GW::UI::UIMessage::kSendChangeTarget, OnSendChangeTarget, nullptr, 0x1);
     }
 }
 
@@ -72,9 +121,10 @@ namespace GW::Agents {
         return !GW::Map::GetIsObserving() && GW_Agents_GetControlledCharacterId() != GW_Agents_GetObservingId();
     }
 
+    // Known from the first target change after the UI hook went in (the client keeps no simple global for it).
     extern "C" uint32_t __cdecl GW_Agents_GetTargetId() noexcept
     {
-        TrackTarget();
+        GWCAOpen::EnsureUIHook();
         return target_id;
     }
 
@@ -112,5 +162,77 @@ namespace GW::Agents {
     {
         const auto world = GW::GetWorldContext();
         return world && world->players.valid() ? world->players.size() - 1 : 0; // element 0 is unused
+    }
+
+    extern "C" PlayerArray* __cdecl GW_Agents_GetPlayerArray() noexcept
+    {
+        const auto world = GW::GetWorldContext();
+        return world && world->players.valid() ? &world->players : nullptr;
+    }
+
+    // Sent as GWCA's internal kSendDialog, so callbacks can see or block it; to the agent or gadget the dialog is with.
+    extern "C" bool __cdecl GW_Agents_SendDialog(uint32_t dialog_id) noexcept
+    {
+        if (!GW_Agents_GetAgentByID(dialog_agent_id)) {
+            return false;
+        }
+        return GW::UI::SendUIMessage(GW::UI::UIMessage::kSendDialog, reinterpret_cast<void*>(static_cast<uintptr_t>(dialog_id)));
+    }
+
+    extern "C" bool __cdecl GW_Agents_ChangeTarget(AgentID agent_id) noexcept
+    {
+        GW::UI::UIPacket::kSendChangeTarget packet = {static_cast<uint32_t>(agent_id), 0};
+        return ChangeTargetFunction.Resolve() && GW::UI::SendUIMessage(GW::UI::UIMessage::kSendChangeTarget, &packet);
+    }
+
+    // As the client does: players by login number; other living agents from the per-agent infos, falling back to the
+    // NPC array (agents can share an NPC entry, e.g. on the Isle of the Nameless); gadgets from their summary or the
+    // gadget table; items by their item.
+    extern "C" wchar_t* __cdecl GW_Agents_GetAgentEncNameByAgent(const Agent* agent) noexcept
+    {
+        if (!agent) {
+            return nullptr;
+        }
+        if (const auto living = agent->GetAsAgentLiving()) {
+            if (living->login_number) {
+                const auto players = GW_Agents_GetPlayerArray();
+                return players && living->login_number < players->size() ? players->at(living->login_number).name_enc : nullptr;
+            }
+            const auto world = GW::GetWorldContext();
+            if (!world || living->agent_id >= world->agent_infos.size()) {
+                return nullptr;
+            }
+            if (const auto name = world->agent_infos[living->agent_id].name_enc) {
+                return name;
+            }
+            const auto npc = GW_Agents_GetNPCByID(living->player_number);
+            return npc ? npc->name_enc : nullptr;
+        }
+        if (agent->GetIsGadgetType()) {
+            const auto agents = GW::GetAgentContext();
+            const auto game = GW::GetGameContext();
+            if (!agents || !game || !game->gadget || agent->agent_id >= agents->agent_summary_info.size()) {
+                return nullptr;
+            }
+            const auto summary = agents->agent_summary_info[agent->agent_id].extra_info_sub;
+            if (!summary) {
+                return nullptr;
+            }
+            if (summary->gadget_name_enc) {
+                return summary->gadget_name_enc;
+            }
+            auto& gadgets = game->gadget->GadgetInfo;
+            return summary->gadget_id < gadgets.size() ? gadgets[summary->gadget_id].name_enc : nullptr;
+        }
+        if (const auto item_agent = agent->GetAsAgentItem()) {
+            const auto item = GW::Items::GetItemById(item_agent->item_id);
+            return item ? item->name_enc : nullptr;
+        }
+        return nullptr;
+    }
+
+    extern "C" wchar_t* __cdecl GW_Agents_GetAgentEncNameById(uint32_t agent_id) noexcept
+    {
+        return GW_Agents_GetAgentEncNameByAgent(GW_Agents_GetAgentByID(agent_id));
     }
 }

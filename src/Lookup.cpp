@@ -36,6 +36,15 @@ namespace GWCAOpen {
         return before && (*before == 0xCC || *before == 0xC3 || *before == 0x90);
     }
 
+    std::vector<uintptr_t> FilteredAssertionSites(const Anchor& anchor)
+    {
+        auto sites = AssertionSites(anchor.pattern, anchor.message, anchor.line);
+        if (anchor.context) {
+            std::erase_if(sites, [&anchor](const uintptr_t site) { return !MatchesAt(site + anchor.context_offset, anchor.context, anchor.context_mask); });
+        }
+        return sites;
+    }
+
     uintptr_t ResolveAnchor(const Anchor& anchor)
     {
         if (!anchor.pattern) {
@@ -43,7 +52,8 @@ namespace GWCAOpen {
         }
         uintptr_t found = 0;
         if (anchor.message) {
-            FindAssertions(anchor.pattern, anchor.message, anchor.line, &found);
+            const auto sites = FilteredAssertionSites(anchor);
+            found = sites.empty() ? 0 : sites.front();
         }
         else {
             found = GW::Scanner::Find(anchor.pattern, anchor.mask, 0, GW::Section_TEXT);
@@ -69,13 +79,22 @@ namespace GWCAOpen {
         return 0;
     }
 
+    std::vector<uintptr_t> AnchorSites(const Anchor& anchor)
+    {
+        auto sites = anchor.pattern && anchor.message ? FilteredAssertionSites(anchor) : std::vector<uintptr_t>{};
+        for (auto& site : sites) {
+            site += anchor.offset;
+        }
+        return sites;
+    }
+
     size_t CountAnchor(const Anchor& anchor)
     {
         if (!anchor.pattern) {
             return 0;
         }
         if (anchor.message) {
-            return FindAssertions(anchor.pattern, anchor.message, anchor.line, nullptr);
+            return FilteredAssertionSites(anchor).size();
         }
         return CountMatches(anchor.pattern, anchor.mask, GW::Section_TEXT);
     }

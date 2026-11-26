@@ -9,6 +9,7 @@
 #include <mutex>
 #include <set>
 #include <string>
+#include <vector>
 
 namespace {
     using GW::ScannerSection;
@@ -149,12 +150,12 @@ namespace {
 }
 
 namespace GWCAOpen {
-    // An assertion is `push line / mov edx, file / mov ecx, message` before the assert call. Counts the places that
-    // sequence occurs for the message and file and returns the first, at the `mov edx`, as the original GWCA did.
-    size_t FindAssertions(const char* assertion_file, const char* assertion_msg, const uint32_t line_number, uintptr_t* first_found)
+    // An assertion is `push line / mov edx, file / mov ecx, message` before the assert call. Returns every place that
+    // sequence occurs for the message and file, at the `mov edx` (where the original GWCA's offsets count from).
+    std::vector<uintptr_t> AssertionSites(const char* assertion_file, const char* assertion_msg, const uint32_t line_number)
     {
         if (!EnsureScanner() || !assertion_file || !assertion_msg) {
-            return 0;
+            return {};
         }
         char bytes[] = "\x68????\xBA????\xB9????";
         const char* mask = "xxxxxxxxxxxxxxx";
@@ -198,19 +199,32 @@ namespace GWCAOpen {
             Put32(bytes + 11, Encoded(message));
             for (const auto path : paths) {
                 Put32(bytes + 6, Encoded(path));
-                for (size_t nth = 0;; ++nth) {
-                    const auto at = ScanFile(bytes + first, mask + first, text.start, text.end, nth);
-                    if (!at) {
-                        break;
+                const size_t length = 15 - first;
+                for (uintptr_t at = text.start; at + length <= text.end; ++at) {
+                    if (Matches(reinterpret_cast<const uint8_t*>(at), bytes + first, mask + first, length)) {
+                        found.insert(ToModule(at) + (5 - first));
                     }
-                    found.insert(ToModule(at));
                 }
             }
         }
+        return {found.begin(), found.end()};
+    }
+
+    size_t FindAssertions(const char* assertion_file, const char* assertion_msg, const uint32_t line_number, uintptr_t* first_found)
+    {
+        const auto sites = AssertionSites(assertion_file, assertion_msg, line_number);
         if (first_found) {
-            *first_found = found.empty() ? 0 : *found.begin() + (5 - first);
+            *first_found = sites.empty() ? 0 : sites.front();
         }
-        return found.size();
+        return sites.size();
+    }
+
+    // The module's bytes at an address match a pattern ('x' = must match, '?' = any), as the file has them.
+    bool MatchesAt(const uintptr_t module_address, const char* pattern, const char* mask)
+    {
+        const size_t length = strlen(mask);
+        const auto bytes = FileBytes(module_address, length);
+        return bytes && Matches(bytes, pattern, mask, length);
     }
 
     uintptr_t Relocate(const uint32_t encoded)

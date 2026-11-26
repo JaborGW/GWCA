@@ -4,7 +4,8 @@ Recompiles every plugin source from a configured GWToolboxpp release build (its 
 whose GWCA_CALL_C calls the export directly, so each export a plugin really uses becomes an undefined __imp_GW_* symbol.
 Exact, unlike grepping: wrappers calling wrappers and unused inline functions are handled by the compiler.
 
-usage: plugin_exports.py [GWToolboxpp checkout, default ../GWToolboxpp]
+usage: plugin_exports.py [GWToolboxpp checkout, default ../GWToolboxpp] [--targets A,B,...] [--out file.json]
+       (default: every speedrun plugin, into docs/plugin_exports.json)
 """
 import json
 import pathlib
@@ -16,14 +17,23 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-REPO = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "GWToolboxpp"
+
+
+def option(name):
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else None
+
+
+POSITIONAL = [a for i, a in enumerate(sys.argv[1:], 1) if not a.startswith("--") and not sys.argv[i - 1].startswith("--")]
+REPO = pathlib.Path(POSITIONAL[0]) if POSITIONAL else ROOT.parent / "GWToolboxpp"
+RESULT = pathlib.Path(option("--out")) if option("--out") else ROOT / "docs/plugin_exports.json"
 BUILD = REPO / "build/Windows/release"
 NM = REPO / ".toolchain/llvm-mingw-windows/bin/llvm-nm.exe"
 OUT = ROOT / "build/plugin_exports"
 HEADERS = OUT / "include"
 OBJECTS = OUT / "obj"
 
-PLUGINS = [p.split("(")[1].rstrip(")") for p in re.findall(r"add_speedrun_plugin\(\w+\)", (REPO / "plugins/speedrun/CMakeLists.txt").read_text())]
+PLUGINS = option("--targets").split(",") if option("--targets") else \
+    [p.split("(")[1].rstrip(")") for p in re.findall(r"add_speedrun_plugin\(\w+\)", (REPO / "plugins/speedrun/CMakeLists.txt").read_text())]
 
 
 def patch_headers():
@@ -62,6 +72,10 @@ def compile_one(job):
         if arg == "-DNDEBUG":
             continue
         fixed.append(arg)
+    # A precompiled header was built with the real Runtime.h: compile its header from source instead.
+    for i in range(len(fixed) - 3, -1, -1):
+        if fixed[i] == "-Xclang" and fixed[i + 1] == "-include-pch":
+            del fixed[i:i + 4]
     fixed.insert(1, "-I" + str(HEADERS).replace("\\", "/"))
     fixed += ["-o", str(out), "-O0", "-w"]
     result = subprocess.run(fixed, cwd=entry["directory"], capture_output=True, text=True)
@@ -88,7 +102,7 @@ def main():
     for plugin, file, error in failures:
         print(f"FAILED {plugin} {file}\n{error}", file=sys.stderr)
     result = {name: sorted(plugins) for name, plugins in sorted(usage.items())}
-    (ROOT / "docs/plugin_exports.json").write_text(json.dumps(result, indent=1))
+    RESULT.write_text(json.dumps(result, indent=1))
     print(f"{len(jobs)} sources, {len(failures)} failed, {len(result)} exports used")
 
 

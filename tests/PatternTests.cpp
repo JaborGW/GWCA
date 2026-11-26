@@ -80,8 +80,8 @@ namespace {
             if (matches == 0) {
                 problem = "no match";
             }
-            else if (matches > 1) {
-                problem = std::to_string(matches) + " matches";
+            else if (matches != anchor.count) {
+                problem = std::to_string(matches) + " matches (expected " + std::to_string(anchor.count) + ")";
             }
             else if (resolved != result) {
                 problem = resolved ? "leads to " + Hex(resolved - module) : "doesn't resolve";

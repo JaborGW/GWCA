@@ -95,6 +95,9 @@ namespace {
                 return false;
             }
             GW::Hook::EnableHooks(target);
+            // State the client only announces in UI messages (dialog partner, target) is tracked from now on: every
+            // plugin installs this hook when it loads, long before it asks for that state.
+            GWCAOpen::StartUIMessageTrackers();
             return true;
         }();
         return installed;
@@ -117,11 +120,18 @@ namespace {
 }
 
 namespace GWCAOpen {
+    bool EnsureUIHook()
+    {
+        return EnsureHook();
+    }
+
     bool RegisterUIMessage(GW::HookEntry* entry, UIMessage message_id, NativeUIMessageCallback callback, void* context, int32_t altitude)
     {
-        if (!callback || !EnsureHook()) {
-            return false;
-        }
+        return callback && EnsureHook() && AddUIMessageCallback(entry, message_id, callback, context, altitude);
+    }
+
+    bool AddUIMessageCallback(GW::HookEntry* entry, UIMessage message_id, NativeUIMessageCallback callback, void* context, int32_t altitude)
+    {
         std::lock_guard lock(mutex);
         GW::UI::GW_UI_RemoveUIMessageCallbackNative(entry, message_id);
         auto& list = callbacks[message_id];

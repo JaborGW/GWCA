@@ -36,6 +36,12 @@ namespace GWCAOpen {
         uint32_t line = 0;               // assertion line, 0 = any
         uint32_t range = 0xFF;           // how far FunctionStart / GlobalLoadBefore scan back
         bool variant = false;            // one of several code shapes across client builds: absent in some is expected
+        // Assertions only: keep just the sites where these bytes are found at site + context_offset. Narrows an
+        // assertion shared by several functions down to one by its local code shape.
+        const char* context = nullptr;
+        const char* context_mask = nullptr;
+        int context_offset = 0;
+        uint32_t count = 1;              // how many places the anchor must match (a patch may apply to several)
     };
 
     struct Lookup {
@@ -53,6 +59,8 @@ namespace GWCAOpen {
     uintptr_t ResolveAnchor(const Anchor& anchor);
     // How many places in the client the anchor's pattern (or assertion) matches.
     size_t CountAnchor(const Anchor& anchor);
+    // Every place an assertion anchor matches, with its offset applied (no step): for patches applied at each.
+    std::vector<uintptr_t> AnchorSites(const Anchor& anchor);
     // Whether an address is plausibly the start of a function (prologue, or code that follows padding/a return).
     bool IsFunctionStart(uintptr_t address);
     // The 32-bit absolute address stored at a code address, relocated to the loaded module.
