@@ -5,7 +5,7 @@
 
 namespace GW {
     struct GameplayContext;
-    GameplayContext* GetGameplayContext();
+    GameplayContext* GWCA_NULLABLE GetGameplayContext();
 
     // Static stuff used at runtime
     struct GameplayContext {
@@ -22,7 +22,7 @@ namespace GW {
 
 #if !defined(GWCA_BUILD_EXPORTS)
 namespace GW {
-    inline GameplayContext* GetGameplayContext()
+    inline GameplayContext* GWCA_NULLABLE GetGameplayContext()
     {
         return GWCA_CALL_C(GW_GetGameplayContext);
     }

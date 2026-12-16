@@ -7,7 +7,7 @@
 
 namespace GW {
     struct PartyContext;
-    PartyContext* GetPartyContext();
+    PartyContext* GWCA_NULLABLE GetPartyContext();
 
     struct PartyInfo;
     struct PartySearch;
@@ -50,7 +50,7 @@ namespace GW {
 
 #if !defined(GWCA_BUILD_EXPORTS)
 namespace GW {
-    inline PartyContext* GetPartyContext()
+    inline PartyContext* GWCA_NULLABLE GetPartyContext()
     {
         return GWCA_CALL_C(GW_GetPartyContext);
     }

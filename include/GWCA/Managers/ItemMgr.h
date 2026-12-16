@@ -42,17 +42,17 @@ namespace GW {
     extern Module ItemModule;
 
     namespace Items {
-        SalvageSessionInfo* GetSalvageSessionInfo();
-        ItemArray* GetItemArray();
-        Inventory* GetInventory();
-        Inventory* GetHeroInventory(GW::Constants::HeroID hero_id);
-        Bag** GetBagArray();
-        Bag* GetBag(Constants::Bag bag_id);
-        Bag* GetBagByIndex(uint32_t bag_index);
+        SalvageSessionInfo* GWCA_NULLABLE GetSalvageSessionInfo();
+        ItemArray* GWCA_NULLABLE GetItemArray();
+        Inventory* GWCA_NULLABLE GetInventory();
+        Inventory* GWCA_NULLABLE GetHeroInventory(GW::Constants::HeroID hero_id);
+        Bag** GWCA_NULLABLE GetBagArray();
+        Bag* GWCA_NULLABLE GetBag(Constants::Bag bag_id);
+        Bag* GWCA_NULLABLE GetBagByIndex(uint32_t bag_index);
         uint32_t GetMaterialStorageStackSize();
-        Item* GetItemBySlot(const Bag* bag, uint32_t slot);
-        Item* GetHoveredItem();
-        Item* GetItemById(uint32_t item_id);
+        Item* GWCA_NULLABLE GetItemBySlot(const Bag* bag, uint32_t slot);
+        Item* GWCA_NULLABLE GetHoveredItem();
+        Item* GWCA_NULLABLE GetItemById(uint32_t item_id);
         bool UseItem(const Item* item);
         bool EquipItem(const Item* item, uint32_t agent_id = 0);
         bool DropItem(const Item* item, uint32_t quantity);
@@ -71,19 +71,19 @@ namespace GW {
         uint32_t GetGoldAmountInStorage();
         uint32_t DepositGold(uint32_t amount = 0);
         uint32_t WithdrawGold(uint32_t amount = 0);
-        bool MoveItem(const Item* item, const Bag* bag, uint32_t slot, uint32_t quantity = 0);
-        inline bool MoveItem(const Item* item, Constants::Bag bag_id, uint32_t slot, uint32_t quantity = 0)
+        bool MoveItem(const Item* item, const Bag* bag, uint32_t slot, uint32_t quantity = 0) GWCA_GAME_THREAD;
+        inline bool MoveItem(const Item* item, Constants::Bag bag_id, uint32_t slot, uint32_t quantity = 0) GWCA_GAME_THREAD
         {
             return MoveItem(item, GetBag(bag_id), slot, quantity);
         }
-        inline bool MoveItem(const Item* from, const Item* to, uint32_t quantity = 0)
+        inline bool MoveItem(const Item* from, const Item* to, uint32_t quantity = 0) GWCA_GAME_THREAD
         {
             return MoveItem(from, to->bag, to->slot, quantity);
         }
         bool UseItemByModelId(uint32_t model_id, int bag_start = 1, int bag_end = 4);
         uint32_t CountItemByModelId(uint32_t model_id, int bag_start = 1, int bag_end = 4);
-        Item* GetItemByModelId(uint32_t model_id, int bag_start = 1, int bag_end = 4);
-        Item* GetItemByModelIdAndModifiers(uint32_t modelid, const ItemModifier* modifiers, uint32_t modifiers_len, int bagStart = 1, int bagEnd = 4);
+        Item* GWCA_NULLABLE GetItemByModelId(uint32_t model_id, int bag_start = 1, int bag_end = 4);
+        Item* GWCA_NULLABLE GetItemByModelIdAndModifiers(uint32_t modelid, const ItemModifier* modifiers, uint32_t modifiers_len, int bagStart = 1, int bagEnd = 4);
         GW::Constants::StoragePane GetStoragePage(void);
         bool GetIsStorageOpen(void);
         using NativeItemClickCallback = void (__cdecl *)(HookStatus* status, UI::UIPacket::kMouseAction* action,
@@ -97,14 +97,14 @@ namespace GW {
         EquipmentStatus GetEquipmentVisibility(EquipmentType type);
         bool SetEquipmentVisibility(EquipmentType type, EquipmentStatus state);
         const BaseArray<PvPItemUpgradeInfo>& GetPvPItemUpgradesArray();
-        const PvPItemUpgradeInfo* GetPvPItemUpgrade(uint32_t pvp_item_upgrade_idx);
-        const PvPItemInfo* GetPvPItemInfo(uint32_t pvp_item_idx);
+        const PvPItemUpgradeInfo* GWCA_NULLABLE GetPvPItemUpgrade(uint32_t pvp_item_upgrade_idx);
+        const PvPItemInfo* GWCA_NULLABLE GetPvPItemInfo(uint32_t pvp_item_idx);
         const BaseArray<PvPItemInfo>& GetPvPItemInfoArray();
-        const CompositeModelInfo* GetCompositeModelInfo(uint32_t model_file_id);
+        const CompositeModelInfo* GWCA_NULLABLE GetCompositeModelInfo(uint32_t model_file_id);
         const BaseArray<CompositeModelInfo>& GetCompositeModelInfoArray();
         bool GetPvPItemUpgradeEncodedName(uint32_t pvp_item_upgrade_idx, wchar_t** out);
         bool GetPvPItemUpgradeEncodedDescription(uint32_t pvp_item_upgrade_idx, wchar_t** out);
-        const ItemFormula* GetItemFormula(const GW::Item* item);
+        const ItemFormula* GWCA_NULLABLE GetItemFormula(const GW::Item* item);
     };
 }
 
@@ -165,37 +165,37 @@ namespace GW::Items {
 
 #if !defined(GWCA_BUILD_EXPORTS)
 namespace GW::Items {
-    inline SalvageSessionInfo* GetSalvageSessionInfo()
+    inline SalvageSessionInfo* GWCA_NULLABLE GetSalvageSessionInfo()
     {
         return GWCA_CALL_C(GW_Items_GetSalvageSessionInfo);
     }
 
-    inline ItemArray* GetItemArray()
+    inline ItemArray* GWCA_NULLABLE GetItemArray()
     {
         return GWCA_CALL_C(GW_Items_GetItemArray);
     }
 
-    inline Inventory* GetInventory()
+    inline Inventory* GWCA_NULLABLE GetInventory()
     {
         return GWCA_CALL_C(GW_Items_GetInventory);
     }
 
-    inline Inventory* GetHeroInventory(GW::Constants::HeroID hero_id)
+    inline Inventory* GWCA_NULLABLE GetHeroInventory(GW::Constants::HeroID hero_id)
     {
         return GWCA_CALL_C(GW_Items_GetHeroInventory, hero_id);
     }
 
-    inline Bag** GetBagArray()
+    inline Bag** GWCA_NULLABLE GetBagArray()
     {
         return GWCA_CALL_C(GW_Items_GetBagArray);
     }
 
-    inline Bag* GetBag(Constants::Bag bag_id)
+    inline Bag* GWCA_NULLABLE GetBag(Constants::Bag bag_id)
     {
         return GWCA_CALL_C(GW_Items_GetBag, bag_id);
     }
 
-    inline Bag* GetBagByIndex(uint32_t bag_index)
+    inline Bag* GWCA_NULLABLE GetBagByIndex(uint32_t bag_index)
     {
         return GWCA_CALL_C(GW_Items_GetBagByIndex, bag_index);
     }
@@ -205,17 +205,17 @@ namespace GW::Items {
         return GWCA_CALL_C(GW_Items_GetMaterialStorageStackSize);
     }
 
-    inline Item* GetItemBySlot(const Bag* bag, uint32_t slot)
+    inline Item* GWCA_NULLABLE GetItemBySlot(const Bag* bag, uint32_t slot)
     {
         return GWCA_CALL_C(GW_Items_GetItemBySlot, bag, slot);
     }
 
-    inline Item* GetHoveredItem()
+    inline Item* GWCA_NULLABLE GetHoveredItem()
     {
         return GWCA_CALL_C(GW_Items_GetHoveredItem);
     }
 
-    inline Item* GetItemById(uint32_t item_id)
+    inline Item* GWCA_NULLABLE GetItemById(uint32_t item_id)
     {
         return GWCA_CALL_C(GW_Items_GetItemById, item_id);
     }
@@ -325,12 +325,12 @@ namespace GW::Items {
         return GWCA_CALL_C(GW_Items_CountItemByModelId, model_id, bag_start, bag_end);
     }
 
-    inline Item* GetItemByModelId(uint32_t model_id, int bag_start, int bag_end)
+    inline Item* GWCA_NULLABLE GetItemByModelId(uint32_t model_id, int bag_start, int bag_end)
     {
         return GWCA_CALL_C(GW_Items_GetItemByModelId, model_id, bag_start, bag_end);
     }
 
-    inline Item* GetItemByModelIdAndModifiers(uint32_t modelid, const ItemModifier* modifiers, uint32_t modifiers_len, int bagStart, int bagEnd)
+    inline Item* GWCA_NULLABLE GetItemByModelIdAndModifiers(uint32_t modelid, const ItemModifier* modifiers, uint32_t modifiers_len, int bagStart, int bagEnd)
     {
         return GWCA_CALL_C(GW_Items_GetItemByModelIdAndModifiers, modelid, modifiers, modifiers_len, bagStart, bagEnd);
     }
@@ -375,12 +375,12 @@ namespace GW::Items {
         return *GWCA_CALL_C(GW_Items_GetPvPItemUpgradesArray);
     }
 
-    inline const PvPItemUpgradeInfo* GetPvPItemUpgrade(uint32_t pvp_item_upgrade_idx)
+    inline const PvPItemUpgradeInfo* GWCA_NULLABLE GetPvPItemUpgrade(uint32_t pvp_item_upgrade_idx)
     {
         return GWCA_CALL_C(GW_Items_GetPvPItemUpgrade, pvp_item_upgrade_idx);
     }
 
-    inline const PvPItemInfo* GetPvPItemInfo(uint32_t pvp_item_idx)
+    inline const PvPItemInfo* GWCA_NULLABLE GetPvPItemInfo(uint32_t pvp_item_idx)
     {
         return GWCA_CALL_C(GW_Items_GetPvPItemInfo, pvp_item_idx);
     }
@@ -390,7 +390,7 @@ namespace GW::Items {
         return *GWCA_CALL_C(GW_Items_GetPvPItemInfoArray);
     }
 
-    inline const CompositeModelInfo* GetCompositeModelInfo(uint32_t model_file_id)
+    inline const CompositeModelInfo* GWCA_NULLABLE GetCompositeModelInfo(uint32_t model_file_id)
     {
         return GWCA_CALL_C(GW_Items_GetCompositeModelInfo, model_file_id);
     }
@@ -410,7 +410,7 @@ namespace GW::Items {
         return GWCA_CALL_C(GW_Items_GetPvPItemUpgradeEncodedDescription, pvp_item_upgrade_idx, out);
     }
 
-    inline const ItemFormula* GetItemFormula(const GW::Item* item)
+    inline const ItemFormula* GWCA_NULLABLE GetItemFormula(const GW::Item* item)
     {
         return GWCA_CALL_C(GW_Items_GetItemFormula, item);
     }

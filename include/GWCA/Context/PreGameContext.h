@@ -7,8 +7,8 @@
 namespace GW {
     struct PreGameContext;
     struct CharacterInformation;
-    PreGameContext* GetPreGameContext();
-    Array<CharacterInformation>* GetAvailableChars();
+    PreGameContext* GWCA_NULLABLE GetPreGameContext();
+    Array<CharacterInformation>* GWCA_NULLABLE GetAvailableChars();
 
     struct LoginCharacter {
         uint32_t unk0; // Some kind of function call
@@ -48,12 +48,12 @@ namespace GW {
 
 #if !defined(GWCA_BUILD_EXPORTS)
 namespace GW {
-    inline PreGameContext* GetPreGameContext()
+    inline PreGameContext* GWCA_NULLABLE GetPreGameContext()
     {
         return GWCA_CALL_C(GW_GetPreGameContext);
     }
 
-    inline Array < CharacterInformation >* GetAvailableChars()
+    inline Array < CharacterInformation >* GWCA_NULLABLE GetAvailableChars()
     {
         return GWCA_CALL_C(GW_GetAvailableChars);
     }

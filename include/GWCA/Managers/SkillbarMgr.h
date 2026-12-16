@@ -63,26 +63,26 @@ namespace GW {
         int GetSkillSlot(Constants::SkillID skill_id);
 
         // Use Skill in slot (Slot) on (Agent), optionally call that you are using said skill.
-        bool UseSkill(uint32_t slot, uint32_t target = 0);
+        bool UseSkill(uint32_t slot, uint32_t target = 0) GWCA_GAME_THREAD;
 
         // Raw packet to use skill ID; unlike above, the skillbar client struct is not registered as casting.
-        bool UseSkillByID(uint32_t skill_id, uint32_t target = 0);
+        bool UseSkillByID(uint32_t skill_id, uint32_t target = 0) GWCA_GAME_THREAD;
 
         // Get skill structure of said id, houses pretty much everything you would want to know about the skill.
-        Skill* GetSkillConstantData(Constants::SkillID skill_id);
+        Skill* GWCA_NULLABLE GetSkillConstantData(Constants::SkillID skill_id);
 
         // Number of entries in the client's skill constant data array; can exceed Constants::SkillID::Count when GW adds skills.
         uint32_t GetSkillCount();
 
         // Name/Description/Profession etc for an attribute by id
-        AttributeInfo* GetAttributeConstantData(Constants::Attribute attribute_id);
+        AttributeInfo* GWCA_NULLABLE GetAttributeConstantData(Constants::Attribute attribute_id);
 
         // Get array of skillbars, [0] = player [1-7] = heroes.
-        SkillbarArray* GetSkillbarArray();
-        Skillbar* GetPlayerSkillbar();
-        Skillbar* GetSkillbar(const uint32_t agent_id);
-        Skillbar* GetHeroSkillbar(uint32_t hero_index);
-        Skill* GetHoveredSkill();
+        SkillbarArray* GWCA_NULLABLE GetSkillbarArray();
+        Skillbar* GWCA_NULLABLE GetPlayerSkillbar();
+        Skillbar* GWCA_NULLABLE GetSkillbar(const uint32_t agent_id);
+        Skillbar* GWCA_NULLABLE GetHeroSkillbar(uint32_t hero_index);
+        Skill* GWCA_NULLABLE GetHoveredSkill();
         bool GetSkillTemplate(uint32_t agent_id, SkillTemplate& skill_template);
 
         // Whether this skill is unlocked at account level, not necessarily learnt by the current character
@@ -182,7 +182,7 @@ namespace GW::SkillbarMgr {
         return GWCA_CALL_C(GW_SkillbarMgr_UseSkillByID, skill_id, target);
     }
 
-    inline Skill* GetSkillConstantData(Constants::SkillID skill_id)
+    inline Skill* GWCA_NULLABLE GetSkillConstantData(Constants::SkillID skill_id)
     {
         return GWCA_CALL_C(GW_SkillbarMgr_GetSkillConstantData, skill_id);
     }
@@ -192,32 +192,32 @@ namespace GW::SkillbarMgr {
         return GWCA_CALL_C(GW_SkillbarMgr_GetSkillCount);
     }
 
-    inline AttributeInfo* GetAttributeConstantData(Constants::Attribute attribute_id)
+    inline AttributeInfo* GWCA_NULLABLE GetAttributeConstantData(Constants::Attribute attribute_id)
     {
         return GWCA_CALL_C(GW_SkillbarMgr_GetAttributeConstantData, attribute_id);
     }
 
-    inline SkillbarArray* GetSkillbarArray()
+    inline SkillbarArray* GWCA_NULLABLE GetSkillbarArray()
     {
         return GWCA_CALL_C(GW_SkillbarMgr_GetSkillbarArray);
     }
 
-    inline Skillbar* GetPlayerSkillbar()
+    inline Skillbar* GWCA_NULLABLE GetPlayerSkillbar()
     {
         return GWCA_CALL_C(GW_SkillbarMgr_GetPlayerSkillbar);
     }
 
-    inline Skillbar* GetSkillbar(const uint32_t agent_id)
+    inline Skillbar* GWCA_NULLABLE GetSkillbar(const uint32_t agent_id)
     {
         return GWCA_CALL_C(GW_SkillbarMgr_GetSkillbar, agent_id);
     }
 
-    inline Skillbar* GetHeroSkillbar(uint32_t hero_index)
+    inline Skillbar* GWCA_NULLABLE GetHeroSkillbar(uint32_t hero_index)
     {
         return GWCA_CALL_C(GW_SkillbarMgr_GetHeroSkillbar, hero_index);
     }
 
-    inline Skill* GetHoveredSkill()
+    inline Skill* GWCA_NULLABLE GetHoveredSkill()
     {
         return GWCA_CALL_C(GW_SkillbarMgr_GetHoveredSkill);
     }

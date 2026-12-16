@@ -14,7 +14,7 @@ namespace GW {
         enum class InstanceType;
     }
     struct CharContext;
-    CharContext* GetCharContext();
+    CharContext* GWCA_NULLABLE GetCharContext();
 
     struct ObserverMatch;
 
@@ -93,7 +93,7 @@ namespace GW {
 
 #if !defined(GWCA_BUILD_EXPORTS)
 namespace GW {
-    inline CharContext* GetCharContext()
+    inline CharContext* GWCA_NULLABLE GetCharContext()
     {
         return GWCA_CALL_C(GW_GetCharContext);
     }

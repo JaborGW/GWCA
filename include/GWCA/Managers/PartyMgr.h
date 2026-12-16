@@ -31,11 +31,11 @@ namespace GW {
         // Set party ready status.
         bool Tick(bool flag = true);
 
-        Attribute* GetAgentAttributes(uint32_t agent_id);
+        Attribute* GWCA_NULLABLE GetAgentAttributes(uint32_t agent_id);
 
-        PartySearch* GetPartySearch(uint32_t party_search_id = 0);
+        PartySearch* GWCA_NULLABLE GetPartySearch(uint32_t party_search_id = 0);
 
-        PartyInfo *GetPartyInfo(uint32_t party_id = 0);
+        PartyInfo * GWCA_NULLABLE GetPartyInfo(uint32_t party_id = 0);
 
         uint32_t GetPartySize();
         uint32_t GetPartyPlayerCount();
@@ -93,13 +93,13 @@ namespace GW {
         bool SetPetBehavior(uint32_t owner_agent_id, HeroBehavior behavior);
         bool SetHeroSkillDisabled(uint32_t hero_agent_id, uint32_t slot_index, bool disabled = true);
 
-        PetInfo* GetPetInfo(uint32_t owner_agent_id = 0);
+        PetInfo* GWCA_NULLABLE GetPetInfo(uint32_t owner_agent_id = 0);
 
         uint32_t GetHeroAgentID(uint32_t hero_index);
 
-        HeroInfo* GetHeroInfo(GW::Constants::HeroID hero_id);
+        HeroInfo* GWCA_NULLABLE GetHeroInfo(GW::Constants::HeroID hero_id);
 
-        HeroConstData* GetHeroConstData(GW::Constants::HeroID hero_id);
+        HeroConstData* GWCA_NULLABLE GetHeroConstData(GW::Constants::HeroID hero_id);
 
         // Advertise your party in party search window
         bool SearchParty(uint32_t search_type, const wchar_t* advertisement = nullptr);
@@ -168,17 +168,17 @@ namespace GW::PartyMgr {
         return GWCA_CALL_C(GW_PartyMgr_Tick, flag);
     }
 
-    inline Attribute* GetAgentAttributes(uint32_t agent_id)
+    inline Attribute* GWCA_NULLABLE GetAgentAttributes(uint32_t agent_id)
     {
         return GWCA_CALL_C(GW_PartyMgr_GetAgentAttributes, agent_id);
     }
 
-    inline PartySearch* GetPartySearch(uint32_t party_search_id)
+    inline PartySearch* GWCA_NULLABLE GetPartySearch(uint32_t party_search_id)
     {
         return GWCA_CALL_C(GW_PartyMgr_GetPartySearch, party_search_id);
     }
 
-    inline PartyInfo* GetPartyInfo(uint32_t party_id)
+    inline PartyInfo* GWCA_NULLABLE GetPartyInfo(uint32_t party_id)
     {
         return GWCA_CALL_C(GW_PartyMgr_GetPartyInfo, party_id);
     }
@@ -338,7 +338,7 @@ namespace GW::PartyMgr {
         return GWCA_CALL_C(GW_PartyMgr_SetHeroSkillDisabled, hero_agent_id, slot_index, disabled);
     }
 
-    inline PetInfo* GetPetInfo(uint32_t owner_agent_id)
+    inline PetInfo* GWCA_NULLABLE GetPetInfo(uint32_t owner_agent_id)
     {
         return GWCA_CALL_C(GW_PartyMgr_GetPetInfo, owner_agent_id);
     }
@@ -348,12 +348,12 @@ namespace GW::PartyMgr {
         return GWCA_CALL_C(GW_PartyMgr_GetHeroAgentID, hero_index);
     }
 
-    inline HeroInfo* GetHeroInfo(GW::Constants::HeroID hero_id)
+    inline HeroInfo* GWCA_NULLABLE GetHeroInfo(GW::Constants::HeroID hero_id)
     {
         return GWCA_CALL_C(GW_PartyMgr_GetHeroInfo, hero_id);
     }
 
-    inline HeroConstData* GetHeroConstData(GW::Constants::HeroID hero_id)
+    inline HeroConstData* GWCA_NULLABLE GetHeroConstData(GW::Constants::HeroID hero_id)
     {
         return GWCA_CALL_C(GW_PartyMgr_GetHeroConstData, hero_id);
     }

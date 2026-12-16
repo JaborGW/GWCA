@@ -82,8 +82,8 @@ namespace GW {
 			uint32_t frame_hash_id;
 			TList<FrameRelation> children;
 			TList<FrameRelation> siblings;
-			Frame* GetFrame();
-			Frame* GetParent() const;
+			Frame* GWCA_NULLABLE GetFrame();
+			Frame* GWCA_NULLABLE GetParent() const;
 		};
 
 		static_assert(sizeof(FrameRelation) == 0x28);
@@ -779,11 +779,11 @@ namespace GW {
 
 		bool ButtonClick(Frame* btn_frame);
 
-		GW::MultiLineTextLabelFrame* GetMultilineTextFrameByEncodedString(const wchar_t* encoded_string, const bool partial_match = true);
+		GW::MultiLineTextLabelFrame* GWCA_NULLABLE GetMultilineTextFrameByEncodedString(const wchar_t* encoded_string, const bool partial_match = true);
 
-		GW::ButtonFrame* GetButtonFrameByEncodedString(const wchar_t* encoded_string, const bool partial_match = true);
+		GW::ButtonFrame* GWCA_NULLABLE GetButtonFrameByEncodedString(const wchar_t* encoded_string, const bool partial_match = true);
 
-		GW::TextLabelFrame* GetTextFrameByEncodedString(const wchar_t* encoded_string, const bool partial_match = true);
+		GW::TextLabelFrame* GWCA_NULLABLE GetTextFrameByEncodedString(const wchar_t* encoded_string, const bool partial_match = true);
 
 		uint32_t CreateUIComponent(uint32_t parent_frame_id, uint32_t component_flags, uint32_t tab_index, UIInteractionCallback event_callback, void* wparam, const wchar_t* component_label);
 
@@ -821,16 +821,16 @@ namespace GW {
 
 		bool SelectDropdownOption(Frame* frame, uint32_t value);
 
-		void* GetFrameContext(GW::UI::Frame* frame);
+		void* GWCA_NULLABLE GetFrameContext(GW::UI::Frame* frame);
 
-		void* GetLastFrameContext(GW::UI::Frame* frame);
+		void* GWCA_NULLABLE GetLastFrameContext(GW::UI::Frame* frame);
 
-		Frame* GetRootFrame();
+		Frame* GWCA_NULLABLE GetRootFrame();
 
-		Frame* GetChildFrame(Frame* parent, uint32_t child_offset);
+		Frame* GWCA_NULLABLE GetChildFrame(Frame* parent, uint32_t child_offset);
 		template<typename First, typename... Rest>
 			requires (std::integral<First> && (std::integral<Rest> && ...))
-		Frame* GetChildFrame(Frame* parent, First first, Rest... rest) {
+		Frame* GWCA_NULLABLE GetChildFrame(Frame* parent, First first, Rest... rest) {
 			Frame* intermediate = GetChildFrame(parent, static_cast<uint32_t>(first));
 			if constexpr (sizeof...(rest) > 0) {
 				return GetChildFrame(intermediate, rest...);
@@ -842,37 +842,37 @@ namespace GW {
 
 		bool SetFrameTitle(GW::UI::Frame*, const wchar_t* title);
 
-		Frame* GetParentFrame(Frame* frame);
-		Frame* GetFrameById(uint32_t frame_id);
-		Frame* GetFrameByLabel(const wchar_t* frame_label);
+		Frame* GWCA_NULLABLE GetParentFrame(Frame* frame);
+		Frame* GWCA_NULLABLE GetFrameById(uint32_t frame_id);
+		Frame* GWCA_NULLABLE GetFrameByLabel(const wchar_t* frame_label);
 		bool Default_UICallback(InteractionMessage* interaction, void* wparam, void* lparam);
 
-		bool SendFrameUIMessage(UI::Frame* frame, UI::UIMessage message_id, void* wParam, void* lParam = nullptr);
+		bool SendFrameUIMessage(UI::Frame* frame, UI::UIMessage message_id, void* wParam, void* lParam = nullptr) GWCA_GAME_THREAD;
 
 		// SendMessage for Guild Wars UI messages, most UI interactions will use this. Returns true if not blocked
-		bool SendUIMessage(UI::UIMessage msgid, void* wParam = nullptr, void* lParam = nullptr);
+		bool SendUIMessage(UI::UIMessage msgid, void* wParam = nullptr, void* lParam = nullptr) GWCA_GAME_THREAD;
 
-		bool Keydown(ControlAction key, Frame* target = nullptr);
-		bool Keyup(ControlAction key, Frame* target = nullptr);
-		bool Keypress(ControlAction key, Frame* target = nullptr);
+		bool Keydown(ControlAction key, Frame* target = nullptr) GWCA_GAME_THREAD;
+		bool Keyup(ControlAction key, Frame* target = nullptr) GWCA_GAME_THREAD;
+		bool Keypress(ControlAction key, Frame* target = nullptr) GWCA_GAME_THREAD;
 
-		UI::WindowPosition* GetWindowPosition(UI::WindowID window_id);
+		UI::WindowPosition* GWCA_NULLABLE GetWindowPosition(UI::WindowID window_id);
 		bool SetWindowVisible(UI::WindowID window_id, bool is_visible);
 		bool SetWindowPosition(UI::WindowID window_id, UI::WindowPosition* info);
 
 		bool DrawOnCompass(unsigned session_id, unsigned pt_count, CompassPoint* pts);
 
 		// Call from GameThread to be safe
-		ArrayByte* GetSettings();
+		ArrayByte* GWCA_NULLABLE GetSettings();
 
 		bool GetIsUIDrawn();
 		bool GetIsShiftScreenShot();
 		bool GetIsWorldMapShowing();
 
-		void AsyncDecodeStrToBuffer(const wchar_t* enc_str, wchar_t* buffer, size_t size);
-		void AsyncDecodeStrWithCallback(const wchar_t* enc_str, DecodeStr_Callback callback, void* callback_param = 0, GW::Constants::Language language_id = (GW::Constants::Language)0xff);
-        inline void AsyncDecodeStr(const wchar_t* text, wchar_t* buffer, size_t size) { AsyncDecodeStrToBuffer(text, buffer, size); }
-        inline void AsyncDecodeStr(const wchar_t* text, DecodeStr_Callback callback, void* context = nullptr, GW::Constants::Language language = (GW::Constants::Language)0xff) { AsyncDecodeStrWithCallback(text, callback, context, language); }
+		void AsyncDecodeStrToBuffer(const wchar_t* enc_str, wchar_t* buffer, size_t size) GWCA_GAME_THREAD;
+		void AsyncDecodeStrWithCallback(const wchar_t* enc_str, DecodeStr_Callback callback, void* callback_param = 0, GW::Constants::Language language_id = (GW::Constants::Language)0xff) GWCA_GAME_THREAD;
+        inline void AsyncDecodeStr(const wchar_t* text, wchar_t* buffer, size_t size) GWCA_GAME_THREAD { AsyncDecodeStrToBuffer(text, buffer, size); }
+        inline void AsyncDecodeStr(const wchar_t* text, DecodeStr_Callback callback, void* context = nullptr, GW::Constants::Language language = (GW::Constants::Language)0xff) GWCA_GAME_THREAD { AsyncDecodeStrWithCallback(text, callback, context, language); }
 
 		bool IsValidEncStr(const wchar_t* enc_str);
 
@@ -885,7 +885,7 @@ namespace GW {
 		uint32_t GetPreferenceOptions(EnumPreference pref, uint32_t** options_out = 0);
 		uint32_t GetNumberPreference(NumberPreference pref);
 		bool GetFlagPreference(FlagPreference pref);
-		wchar_t* GetStringPreference(StringPreference pref);
+		wchar_t* GWCA_NULLABLE GetStringPreference(StringPreference pref);
 		bool SetEnumPreference(EnumPreference pref, uint32_t value);
 		bool SetNumberPreference(NumberPreference pref, uint32_t value);
 		bool SetFlagPreference(FlagPreference pref, bool value);
@@ -893,7 +893,7 @@ namespace GW {
         inline uint32_t GetPreference(EnumPreference pref) { return GetEnumPreference(pref); }
         inline uint32_t GetPreference(NumberPreference pref) { return GetNumberPreference(pref); }
         inline bool GetPreference(FlagPreference pref) { return GetFlagPreference(pref); }
-        inline wchar_t* GetPreference(StringPreference pref) { return GetStringPreference(pref); }
+        inline wchar_t* GWCA_NULLABLE GetPreference(StringPreference pref) { return GetStringPreference(pref); }
         inline bool SetPreference(EnumPreference pref, uint32_t value) { return SetEnumPreference(pref, value); }
         inline bool SetPreference(NumberPreference pref, uint32_t value) { return SetNumberPreference(pref, value); }
         inline bool SetPreference(FlagPreference pref, bool value) { return SetFlagPreference(pref, value); }
@@ -963,7 +963,7 @@ namespace GW {
 
 
 
-		TooltipInfo* GetCurrentTooltip();
+		TooltipInfo* GWCA_NULLABLE GetCurrentTooltip();
 
 		using NativeCreateUIComponentCallback = void (__cdecl *)(CreateUIComponentPacket* packet, void* context);
 		bool RegisterCreateUIComponentCallback(HookEntry* entry, NativeCreateUIComponentCallback callback,
@@ -1126,17 +1126,17 @@ namespace GW::UI {
         return GWCA_CALL_C(GW_UI_ButtonClick, btn_frame);
     }
 
-    inline GW::MultiLineTextLabelFrame* GetMultilineTextFrameByEncodedString(const wchar_t* encoded_string, const bool partial_match)
+    inline GW::MultiLineTextLabelFrame* GWCA_NULLABLE GetMultilineTextFrameByEncodedString(const wchar_t* encoded_string, const bool partial_match)
     {
         return GWCA_CALL_C(GW_UI_GetMultilineTextFrameByEncodedString, encoded_string, partial_match);
     }
 
-    inline GW::ButtonFrame* GetButtonFrameByEncodedString(const wchar_t* encoded_string, const bool partial_match)
+    inline GW::ButtonFrame* GWCA_NULLABLE GetButtonFrameByEncodedString(const wchar_t* encoded_string, const bool partial_match)
     {
         return GWCA_CALL_C(GW_UI_GetButtonFrameByEncodedString, encoded_string, partial_match);
     }
 
-    inline GW::TextLabelFrame* GetTextFrameByEncodedString(const wchar_t* encoded_string, const bool partial_match)
+    inline GW::TextLabelFrame* GWCA_NULLABLE GetTextFrameByEncodedString(const wchar_t* encoded_string, const bool partial_match)
     {
         return GWCA_CALL_C(GW_UI_GetTextFrameByEncodedString, encoded_string, partial_match);
     }
@@ -1171,22 +1171,22 @@ namespace GW::UI {
         return GWCA_CALL_C(GW_UI_SelectDropdownOption, frame, value);
     }
 
-    inline void* GetFrameContext(GW::UI::Frame* frame)
+    inline void* GWCA_NULLABLE GetFrameContext(GW::UI::Frame* frame)
     {
         return GWCA_CALL_C(GW_UI_GetFrameContext, frame);
     }
 
-    inline void* GetLastFrameContext(GW::UI::Frame* frame)
+    inline void* GWCA_NULLABLE GetLastFrameContext(GW::UI::Frame* frame)
     {
         return GWCA_CALL_C(GW_UI_GetLastFrameContext, frame);
     }
 
-    inline Frame* GetRootFrame()
+    inline Frame* GWCA_NULLABLE GetRootFrame()
     {
         return GWCA_CALL_C(GW_UI_GetRootFrame);
     }
 
-    inline Frame* GetChildFrame(Frame* parent, uint32_t child_offset)
+    inline Frame* GWCA_NULLABLE GetChildFrame(Frame* parent, uint32_t child_offset)
     {
         return GWCA_CALL_C(GW_UI_GetChildFrame, parent, child_offset);
     }
@@ -1196,17 +1196,17 @@ namespace GW::UI {
         return GWCA_CALL_C(GW_UI_SetFrameTitle, gwca_arg0, title);
     }
 
-    inline Frame* GetParentFrame(Frame* frame)
+    inline Frame* GWCA_NULLABLE GetParentFrame(Frame* frame)
     {
         return GWCA_CALL_C(GW_UI_GetParentFrame, frame);
     }
 
-    inline Frame* GetFrameById(uint32_t frame_id)
+    inline Frame* GWCA_NULLABLE GetFrameById(uint32_t frame_id)
     {
         return GWCA_CALL_C(GW_UI_GetFrameById, frame_id);
     }
 
-    inline Frame* GetFrameByLabel(const wchar_t* frame_label)
+    inline Frame* GWCA_NULLABLE GetFrameByLabel(const wchar_t* frame_label)
     {
         return GWCA_CALL_C(GW_UI_GetFrameByLabel, frame_label);
     }
@@ -1241,7 +1241,7 @@ namespace GW::UI {
         return GWCA_CALL_C(GW_UI_Keypress, key, target);
     }
 
-    inline UI::WindowPosition* GetWindowPosition(UI::WindowID window_id)
+    inline UI::WindowPosition* GWCA_NULLABLE GetWindowPosition(UI::WindowID window_id)
     {
         return GWCA_CALL_C(GW_UI_GetWindowPosition, window_id);
     }
@@ -1261,7 +1261,7 @@ namespace GW::UI {
         return GWCA_CALL_C(GW_UI_DrawOnCompass, session_id, pt_count, pts);
     }
 
-    inline ArrayByte* GetSettings()
+    inline ArrayByte* GWCA_NULLABLE GetSettings()
     {
         return GWCA_CALL_C(GW_UI_GetSettings);
     }
@@ -1331,7 +1331,7 @@ namespace GW::UI {
         return GWCA_CALL_C(GW_UI_GetFlagPreference, pref);
     }
 
-    inline wchar_t* GetStringPreference(StringPreference pref)
+    inline wchar_t* GWCA_NULLABLE GetStringPreference(StringPreference pref)
     {
         return GWCA_CALL_C(GW_UI_GetStringPreference, pref);
     }
@@ -1451,7 +1451,7 @@ namespace GW::UI {
         return GWCA_CALL_C(GW_UI_RemoveFrameUIMessageCallbackNative, entry);
     }
 
-    inline TooltipInfo* GetCurrentTooltip()
+    inline TooltipInfo* GWCA_NULLABLE GetCurrentTooltip()
     {
         return GWCA_CALL_C(GW_UI_GetCurrentTooltip);
     }

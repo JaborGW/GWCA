@@ -20,9 +20,9 @@ namespace GW {
 
         GW::Constants::QuestID GetActiveQuestId();
 
-        bool SetActiveQuestId(Constants::QuestID quest_id);
+        bool SetActiveQuestId(Constants::QuestID quest_id) GWCA_GAME_THREAD;
 
-        Quest* GetActiveQuest();
+        Quest* GWCA_NULLABLE GetActiveQuest();
 
         bool SetActiveQuest(Quest* quest);
 
@@ -30,9 +30,9 @@ namespace GW {
 
         bool AbandonQuestId(Constants::QuestID quest_id);
 
-        QuestLog* GetQuestLog();
+        QuestLog* GWCA_NULLABLE GetQuestLog();
 
-        Quest* GetQuest(GW::Constants::QuestID);
+        Quest* GWCA_NULLABLE GetQuest(GW::Constants::QuestID);
 
         // Find and populate a wchar_t* buffer with the encoded name of the category the quest belongs to in the quest log. Returns false on failure.
         bool GetQuestEntryGroupName(GW::Constants::QuestID quest_id, wchar_t* out, size_t out_len);
@@ -71,7 +71,7 @@ namespace GW::QuestMgr {
         return GWCA_CALL_C(GW_QuestMgr_SetActiveQuestId, quest_id);
     }
 
-    inline Quest* GetActiveQuest()
+    inline Quest* GWCA_NULLABLE GetActiveQuest()
     {
         return GWCA_CALL_C(GW_QuestMgr_GetActiveQuest);
     }
@@ -91,12 +91,12 @@ namespace GW::QuestMgr {
         return GWCA_CALL_C(GW_QuestMgr_AbandonQuestId, quest_id);
     }
 
-    inline QuestLog* GetQuestLog()
+    inline QuestLog* GWCA_NULLABLE GetQuestLog()
     {
         return GWCA_CALL_C(GW_QuestMgr_GetQuestLog);
     }
 
-    inline Quest* GetQuest(GW::Constants::QuestID gwca_arg0)
+    inline Quest* GWCA_NULLABLE GetQuest(GW::Constants::QuestID gwca_arg0)
     {
         return GWCA_CALL_C(GW_QuestMgr_GetQuest, gwca_arg0);
     }

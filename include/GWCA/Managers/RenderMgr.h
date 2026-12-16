@@ -75,7 +75,7 @@ namespace GW {
         static_assert(offsetof(GlesDevice, uniform_buffer)  == 0x10C0);
 
         // Captured from a hook -- not reachable from the generic device. Null unless GetBackend() is GLES3.
-        GlesDevice* GetGlesDevice();
+        GlesDevice* GWCA_NULLABLE GetGlesDevice();
 
         typedef void(__cdecl* RenderCallback) (IDirect3DDevice9*);
 
@@ -161,7 +161,7 @@ namespace GW {
         HWND GetWindowHandle();
 
         // Null unless GetBackend() == Backend::D3D9.
-        IDirect3DDevice9* GetDevice();
+        IDirect3DDevice9* GWCA_NULLABLE GetDevice();
 
         uint32_t GetViewportWidth();
         uint32_t GetViewportHeight();
@@ -209,7 +209,7 @@ namespace GW::Render {
         return GWCA_CALL_C(GW_Render_GetRendererMode);
     }
 
-    inline GlesDevice* GetGlesDevice()
+    inline GlesDevice* GWCA_NULLABLE GetGlesDevice()
     {
         return GWCA_CALL_C(GW_Render_GetGlesDevice);
     }
@@ -314,7 +314,7 @@ namespace GW::Render {
         return GWCA_CALL_C(GW_Render_GetWindowHandle);
     }
 
-    inline IDirect3DDevice9* GetDevice()
+    inline IDirect3DDevice9* GWCA_NULLABLE GetDevice()
     {
         return GWCA_CALL_C(GW_Render_GetDevice);
     }

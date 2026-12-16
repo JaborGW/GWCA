@@ -10,13 +10,13 @@ namespace GW {
     struct Module;
     extern Module FriendListModule;
     namespace FriendListMgr {
-        FriendList* GetFriendList();
-        Friend* GetFriendByName(const wchar_t* alias, const wchar_t* charname, FriendType type = (FriendType)1);
-        Friend* GetFriendByIndex(uint32_t index);
-        Friend* GetFriendByUuid(const uint8_t* uuid);
-        inline Friend* GetFriend(const wchar_t* alias, const wchar_t* charname, FriendType type = (FriendType)1) { return GetFriendByName(alias, charname, type); }
-        inline Friend* GetFriend(uint32_t index) { return GetFriendByIndex(index); }
-        inline Friend* GetFriend(const uint8_t* uuid) { return GetFriendByUuid(uuid); }
+        FriendList* GWCA_NULLABLE GetFriendList();
+        Friend* GWCA_NULLABLE GetFriendByName(const wchar_t* alias, const wchar_t* charname, FriendType type = (FriendType)1);
+        Friend* GWCA_NULLABLE GetFriendByIndex(uint32_t index);
+        Friend* GWCA_NULLABLE GetFriendByUuid(const uint8_t* uuid);
+        inline Friend* GWCA_NULLABLE GetFriend(const wchar_t* alias, const wchar_t* charname, FriendType type = (FriendType)1) { return GetFriendByName(alias, charname, type); }
+        inline Friend* GWCA_NULLABLE GetFriend(uint32_t index) { return GetFriendByIndex(index); }
+        inline Friend* GWCA_NULLABLE GetFriend(const uint8_t* uuid) { return GetFriendByUuid(uuid); }
         uint32_t GetNumberOfFriends(FriendType = (FriendType)1);
         uint32_t GetNumberOfIgnores();
         uint32_t GetNumberOfPartners();
@@ -65,22 +65,22 @@ namespace GW::FriendListMgr {
 
 #if !defined(GWCA_BUILD_EXPORTS)
 namespace GW::FriendListMgr {
-    inline FriendList* GetFriendList()
+    inline FriendList* GWCA_NULLABLE GetFriendList()
     {
         return GWCA_CALL_C(GW_FriendListMgr_GetFriendList);
     }
 
-    inline Friend* GetFriendByName(const wchar_t* alias, const wchar_t* charname, FriendType type)
+    inline Friend* GWCA_NULLABLE GetFriendByName(const wchar_t* alias, const wchar_t* charname, FriendType type)
     {
         return GWCA_CALL_C(GW_FriendListMgr_GetFriendByName, alias, charname, type);
     }
 
-    inline Friend* GetFriendByIndex(uint32_t index)
+    inline Friend* GWCA_NULLABLE GetFriendByIndex(uint32_t index)
     {
         return GWCA_CALL_C(GW_FriendListMgr_GetFriendByIndex, index);
     }
 
-    inline Friend* GetFriendByUuid(const uint8_t* uuid)
+    inline Friend* GWCA_NULLABLE GetFriendByUuid(const uint8_t* uuid)
     {
         return GWCA_CALL_C(GW_FriendListMgr_GetFriendByUuid, uuid);
     }

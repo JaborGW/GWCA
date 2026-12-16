@@ -64,7 +64,7 @@ namespace GW
         const char *fmt,
         va_list args);
 
-    inline void __cdecl LogMessage(
+    GWCA_CLANG_ATTRIBUTE(format(printf, 5, 6)) inline void __cdecl LogMessage(
         LogLevel level,
         const char *file,
         unsigned int line,

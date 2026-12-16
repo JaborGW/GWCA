@@ -13,7 +13,7 @@ namespace GW {
 
     namespace CameraMgr {
         // ==== Camera ====
-        Camera *GetCamera();
+        Camera * GWCA_NULLABLE GetCamera();
 
         // Change max zoom dist
         bool SetMaxDist(float dist = 900.0f);
@@ -52,7 +52,7 @@ namespace GW::CameraMgr {
 
 #if !defined(GWCA_BUILD_EXPORTS)
 namespace GW::CameraMgr {
-    inline Camera* GetCamera()
+    inline Camera* GWCA_NULLABLE GetCamera()
     {
         return GWCA_CALL_C(GW_CameraMgr_GetCamera);
     }

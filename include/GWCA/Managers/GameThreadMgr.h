@@ -1,5 +1,8 @@
 #pragma once
 #include <GWCA/Runtime.h>
+#if defined(GWCA_CHECK_GAME_THREAD)
+#include <GWCA/Utilities/Debug.h>
+#endif
 
 #include <GWCA/Utilities/Hook.h>
 #include <GWCA/Utilities/Export.h>
@@ -75,6 +78,17 @@ namespace GW::GameThread {
     inline bool IsInGameThread()
     {
         return GWCA_CALL_C(GW_GameThread_IsInGameThread);
+    }
+
+    // Tells -Wthread-safety that the rest of the scope runs on the game thread, for code the analysis can't follow
+    // there (a function pointer or std::function callback). Define GWCA_CHECK_GAME_THREAD to also check it at runtime.
+    inline void AssertOnGameThread() GWCA_CLANG_ATTRIBUTE(assert_capability(::GW::game_thread))
+    {
+#if defined(GWCA_CHECK_GAME_THREAD)
+        if (!IsInGameThread()) {
+            GW::FatalAssert("GW::GameThread::IsInGameThread()", __FILE__, __LINE__, __FUNCTION__);
+        }
+#endif
     }
 }
 #endif

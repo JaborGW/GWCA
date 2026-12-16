@@ -223,13 +223,13 @@ namespace GW {
         inline bool GetIsGadgetType()      const { return (type & 0x200) != 0; }
         inline bool GetIsLivingType()      const { return (type & 0xDB)  != 0; }
 
-        inline AgentItem*   GetAsAgentItem();
-        inline AgentGadget* GetAsAgentGadget();
-        inline AgentLiving* GetAsAgentLiving();
+        inline AgentItem* GWCA_NULLABLE GetAsAgentItem();
+        inline AgentGadget* GWCA_NULLABLE GetAsAgentGadget();
+        inline AgentLiving* GWCA_NULLABLE GetAsAgentLiving();
 
-        inline const AgentItem*   GetAsAgentItem() const;
-        inline const AgentGadget* GetAsAgentGadget() const;
-        inline const AgentLiving* GetAsAgentLiving() const;
+        inline const AgentItem* GWCA_NULLABLE GetAsAgentItem() const;
+        inline const AgentGadget* GWCA_NULLABLE GetAsAgentGadget() const;
+        inline const AgentLiving* GWCA_NULLABLE GetAsAgentLiving() const;
     };
 
     struct AgentItem : public Agent { // total: 0xD4/212
@@ -366,42 +366,42 @@ namespace GW {
     static_assert(sizeof(AgentLiving) == 0x1C4, "struct AgentLiving has incorrect size");
     static_assert(GWCA_OFFSETOF(AgentLiving, owner) == 0xC4, "struct AgentLiving offsets are incorrect");
 
-    AgentItem* Agent::GetAsAgentItem() {
+    AgentItem* GWCA_NULLABLE Agent::GetAsAgentItem() {
         if (GetIsItemType())
             return static_cast<AgentItem*>(this);
         else
             return nullptr;
     }
 
-    AgentGadget* Agent::GetAsAgentGadget() {
+    AgentGadget* GWCA_NULLABLE Agent::GetAsAgentGadget() {
         if (GetIsGadgetType())
             return static_cast<AgentGadget*>(this);
         else
             return nullptr;
     }
 
-    AgentLiving* Agent::GetAsAgentLiving() {
+    AgentLiving* GWCA_NULLABLE Agent::GetAsAgentLiving() {
         if (GetIsLivingType())
             return static_cast<AgentLiving*>(this);
         else
             return nullptr;
     }
 
-    const AgentItem* Agent::GetAsAgentItem() const {
+    const AgentItem* GWCA_NULLABLE Agent::GetAsAgentItem() const {
         if (GetIsItemType())
             return static_cast<const AgentItem*>(this);
         else
             return nullptr;
     }
 
-    const AgentGadget* Agent::GetAsAgentGadget() const {
+    const AgentGadget* GWCA_NULLABLE Agent::GetAsAgentGadget() const {
         if (GetIsGadgetType())
             return static_cast<const AgentGadget*>(this);
         else
             return nullptr;
     }
 
-    const AgentLiving* Agent::GetAsAgentLiving() const {
+    const AgentLiving* GWCA_NULLABLE Agent::GetAsAgentLiving() const {
         if (GetIsLivingType())
             return static_cast<const AgentLiving*>(this);
         else

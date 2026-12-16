@@ -7,7 +7,7 @@
 
 namespace GW {
     struct ItemContext;
-    ItemContext* GetItemContext();
+    ItemContext* GWCA_NULLABLE GetItemContext();
 
     struct Bag;
     struct Item;
@@ -68,7 +68,7 @@ namespace GW {
 
 #if !defined(GWCA_BUILD_EXPORTS)
 namespace GW {
-    inline ItemContext* GetItemContext()
+    inline ItemContext* GWCA_NULLABLE GetItemContext()
     {
         return GWCA_CALL_C(GW_GetItemContext);
     }

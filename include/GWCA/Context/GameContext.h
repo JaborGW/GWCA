@@ -4,7 +4,7 @@
 
 namespace GW {
     struct GameContext;
-    GameContext* GetGameContext();
+    GameContext* GWCA_NULLABLE GetGameContext();
 
     struct Cinematic;
     struct MapContext;
@@ -53,7 +53,7 @@ namespace GW {
 
 #if !defined(GWCA_BUILD_EXPORTS)
 namespace GW {
-    inline GameContext* GetGameContext()
+    inline GameContext* GWCA_NULLABLE GetGameContext()
     {
         return GWCA_CALL_C(GW_GetGameContext);
     }

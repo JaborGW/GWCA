@@ -37,7 +37,7 @@ namespace GW {
         bool GetIsTradeAccepted()  const { return (flags & TRADE_ACCEPTED)   != 0; }
     };
 
-    TradeContext* GetTradeContext();
+    TradeContext* GWCA_NULLABLE GetTradeContext();
 }
 
 namespace GW {
@@ -46,7 +46,7 @@ namespace GW {
 
 #if !defined(GWCA_BUILD_EXPORTS)
 namespace GW {
-    inline TradeContext* GetTradeContext()
+    inline TradeContext* GWCA_NULLABLE GetTradeContext()
     {
         return GWCA_CALL_C(GW_GetTradeContext);
     }

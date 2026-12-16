@@ -28,34 +28,34 @@ namespace GW {
         void GetDrunkAf(float intensity, uint32_t tint);
 
         // Get full array of effects and buffs for whole party.
-        AgentEffectsArray* GetPartyEffectsArray();
+        AgentEffectsArray* GWCA_NULLABLE GetPartyEffectsArray();
 
         // Get full array of effects and buffs for agent.
-        AgentEffects* GetAgentEffectsArray(uint32_t agent_id);
+        AgentEffects* GWCA_NULLABLE GetAgentEffectsArray(uint32_t agent_id);
 
         // Get full array of effects and buffs for player
-        AgentEffects* GetPlayerEffectsArray();
+        AgentEffects* GWCA_NULLABLE GetPlayerEffectsArray();
 
         // Get array of effects on the agent.
-        EffectArray* GetAgentEffects(uint32_t agent_id);
+        EffectArray* GWCA_NULLABLE GetAgentEffects(uint32_t agent_id);
 
         // Get array of buffs on the player.
-        BuffArray* GetAgentBuffs(uint32_t agent_id);
+        BuffArray* GWCA_NULLABLE GetAgentBuffs(uint32_t agent_id);
 
         // Get array of effects on the player.
-        EffectArray* GetPlayerEffects();
+        EffectArray* GWCA_NULLABLE GetPlayerEffects();
 
         // Get array of buffs on the player.
-        BuffArray* GetPlayerBuffs();
+        BuffArray* GWCA_NULLABLE GetPlayerBuffs();
 
         // Drop buffid buff.
         bool DropBuff(uint32_t buff_id);
 
         // Gets effect struct of effect on player with SkillID, returns Effect::Nil() if no match.
-        Effect * GetPlayerEffectBySkillId(Constants::SkillID skill_id);
+        Effect * GWCA_NULLABLE GetPlayerEffectBySkillId(Constants::SkillID skill_id);
 
         // Gets Buff struct of Buff on player with SkillID, returns Buff::Nil() if no match.
-        Buff *GetPlayerBuffBySkillId(Constants::SkillID skill_id);
+        Buff * GWCA_NULLABLE GetPlayerBuffBySkillId(Constants::SkillID skill_id);
     };
 }
 // C Interop API
@@ -87,37 +87,37 @@ namespace GW::Effects {
         return GWCA_CALL_C(GW_Effects_GetDrunkAf, intensity, tint);
     }
 
-    inline AgentEffectsArray* GetPartyEffectsArray()
+    inline AgentEffectsArray* GWCA_NULLABLE GetPartyEffectsArray()
     {
         return GWCA_CALL_C(GW_Effects_GetPartyEffectsArray);
     }
 
-    inline AgentEffects* GetAgentEffectsArray(uint32_t agent_id)
+    inline AgentEffects* GWCA_NULLABLE GetAgentEffectsArray(uint32_t agent_id)
     {
         return GWCA_CALL_C(GW_Effects_GetAgentEffectsArray, agent_id);
     }
 
-    inline AgentEffects* GetPlayerEffectsArray()
+    inline AgentEffects* GWCA_NULLABLE GetPlayerEffectsArray()
     {
         return GWCA_CALL_C(GW_Effects_GetPlayerEffectsArray);
     }
 
-    inline EffectArray* GetAgentEffects(uint32_t agent_id)
+    inline EffectArray* GWCA_NULLABLE GetAgentEffects(uint32_t agent_id)
     {
         return GWCA_CALL_C(GW_Effects_GetAgentEffects, agent_id);
     }
 
-    inline BuffArray* GetAgentBuffs(uint32_t agent_id)
+    inline BuffArray* GWCA_NULLABLE GetAgentBuffs(uint32_t agent_id)
     {
         return GWCA_CALL_C(GW_Effects_GetAgentBuffs, agent_id);
     }
 
-    inline EffectArray* GetPlayerEffects()
+    inline EffectArray* GWCA_NULLABLE GetPlayerEffects()
     {
         return GWCA_CALL_C(GW_Effects_GetPlayerEffects);
     }
 
-    inline BuffArray* GetPlayerBuffs()
+    inline BuffArray* GWCA_NULLABLE GetPlayerBuffs()
     {
         return GWCA_CALL_C(GW_Effects_GetPlayerBuffs);
     }
@@ -127,12 +127,12 @@ namespace GW::Effects {
         return GWCA_CALL_C(GW_Effects_DropBuff, buff_id);
     }
 
-    inline Effect* GetPlayerEffectBySkillId(Constants::SkillID skill_id)
+    inline Effect* GWCA_NULLABLE GetPlayerEffectBySkillId(Constants::SkillID skill_id)
     {
         return GWCA_CALL_C(GW_Effects_GetPlayerEffectBySkillId, skill_id);
     }
 
-    inline Buff* GetPlayerBuffBySkillId(Constants::SkillID skill_id)
+    inline Buff* GWCA_NULLABLE GetPlayerBuffBySkillId(Constants::SkillID skill_id)
     {
         return GWCA_CALL_C(GW_Effects_GetPlayerBuffBySkillId, skill_id);
     }

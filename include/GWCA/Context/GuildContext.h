@@ -7,7 +7,7 @@
 
 namespace GW {
     struct GuildContext;
-    GuildContext* GetGuildContext();
+    GuildContext* GWCA_NULLABLE GetGuildContext();
 
     typedef Array<Guild *> GuildArray;
     typedef Array<GuildPlayer *> GuildRoster;
@@ -58,7 +58,7 @@ namespace GW {
 
 #if !defined(GWCA_BUILD_EXPORTS)
 namespace GW {
-    inline GuildContext* GetGuildContext()
+    inline GuildContext* GWCA_NULLABLE GetGuildContext()
     {
         return GWCA_CALL_C(GW_GetGuildContext);
     }

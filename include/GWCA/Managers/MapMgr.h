@@ -94,9 +94,9 @@ namespace GW {
     namespace Map {
 
 
-        MissionMapContext* GetMissionMapContext();
+        MissionMapContext* GWCA_NULLABLE GetMissionMapContext();
 
-        WorldMapContext* GetWorldMapContext();
+        WorldMapContext* GWCA_NULLABLE GetWorldMapContext();
 
         // Allows you to load map geometry/pathing/props from the DAT file if you know a map's file_id. Be sure to call DestroyMapContext later to avoid a mem leak
         MapContext* CreateMapContext(uint32_t map_file_id);
@@ -135,28 +135,28 @@ namespace GW {
         Constants::InstanceType GetInstanceType();
 
         // Travel to specified outpost.
-        bool TravelByRegion(Constants::MapID map_id, GW::Constants::ServerRegion region, int district_number = 0, GW::Constants::Language language = (GW::Constants::Language)0);
-        inline bool Travel(Constants::MapID map_id, GW::Constants::ServerRegion region, int district_number = 0, GW::Constants::Language language = (GW::Constants::Language)0) { return TravelByRegion(map_id, region, district_number, language); }
+        bool TravelByRegion(Constants::MapID map_id, GW::Constants::ServerRegion region, int district_number = 0, GW::Constants::Language language = (GW::Constants::Language)0) GWCA_GAME_THREAD;
+        inline bool Travel(Constants::MapID map_id, GW::Constants::ServerRegion region, int district_number = 0, GW::Constants::Language language = (GW::Constants::Language)0) GWCA_GAME_THREAD { return TravelByRegion(map_id, region, district_number, language); }
 
-        bool TravelByDistrict(Constants::MapID map_id, Constants::District district = (Constants::District)0, int district_number = 0);
-        inline bool Travel(Constants::MapID map_id, Constants::District district = (Constants::District)0, int district_number = 0) { return TravelByDistrict(map_id, district, district_number); }
+        bool TravelByDistrict(Constants::MapID map_id, Constants::District district = (Constants::District)0, int district_number = 0) GWCA_GAME_THREAD;
+        inline bool Travel(Constants::MapID map_id, Constants::District district = (Constants::District)0, int district_number = 0) GWCA_GAME_THREAD { return TravelByDistrict(map_id, district, district_number); }
 
         Constants::ServerRegion RegionFromDistrict(const GW::Constants::District _district);
 
         Constants::Language LanguageFromDistrict(const GW::Constants::District _district);
 
         // Array of icons (res shrines, quarries, traders...) on the mission map; see MissionMapIcon.
-        MissionMapIconArray* GetMissionMapIconArray();
+        MissionMapIconArray* GWCA_NULLABLE GetMissionMapIconArray();
 
         // Returns pointer of collision trapezoid array.
-        PathingMapArray* GetPathingMap();
+        PathingMapArray* GWCA_NULLABLE GetPathingMap();
 
         uint32_t GetFoesKilled();
         uint32_t GetFoesToKill();
 
-        AreaInfo *GetMapInfo(Constants::MapID map_id = (Constants::MapID)0);
+        AreaInfo * GWCA_NULLABLE GetMapInfo(Constants::MapID map_id = (Constants::MapID)0);
 
-        inline AreaInfo *GetCurrentMapInfo() {
+        inline AreaInfo * GWCA_NULLABLE GetCurrentMapInfo() {
             Constants::MapID map_id = GetMapID();
             return GetMapInfo(map_id);
         }
@@ -203,12 +203,12 @@ namespace GW::Map {
 
 #if !defined(GWCA_BUILD_EXPORTS)
 namespace GW::Map {
-    inline MissionMapContext* GetMissionMapContext()
+    inline MissionMapContext* GWCA_NULLABLE GetMissionMapContext()
     {
         return GWCA_CALL_C(GW_Map_GetMissionMapContext);
     }
 
-    inline WorldMapContext* GetWorldMapContext()
+    inline WorldMapContext* GWCA_NULLABLE GetWorldMapContext()
     {
         return GWCA_CALL_C(GW_Map_GetWorldMapContext);
     }
@@ -298,12 +298,12 @@ namespace GW::Map {
         return GWCA_CALL_C(GW_Map_LanguageFromDistrict, _district);
     }
 
-    inline MissionMapIconArray* GetMissionMapIconArray()
+    inline MissionMapIconArray* GWCA_NULLABLE GetMissionMapIconArray()
     {
         return GWCA_CALL_C(GW_Map_GetMissionMapIconArray);
     }
 
-    inline PathingMapArray* GetPathingMap()
+    inline PathingMapArray* GWCA_NULLABLE GetPathingMap()
     {
         return GWCA_CALL_C(GW_Map_GetPathingMap);
     }
@@ -318,7 +318,7 @@ namespace GW::Map {
         return GWCA_CALL_C(GW_Map_GetFoesToKill);
     }
 
-    inline AreaInfo* GetMapInfo(Constants::MapID map_id)
+    inline AreaInfo* GWCA_NULLABLE GetMapInfo(Constants::MapID map_id)
     {
         return GWCA_CALL_C(GW_Map_GetMapInfo, map_id);
     }

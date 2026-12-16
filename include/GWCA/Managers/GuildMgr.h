@@ -11,13 +11,13 @@ namespace GW {
     struct Module;
     extern Module GuildModule;
     namespace GuildMgr {
-        GuildArray* GetGuildArray();
-        Guild* GetPlayerGuild();
-        Guild* GetCurrentGH();
-        Guild* GetGuildInfo(uint32_t guild_id);
+        GuildArray* GWCA_NULLABLE GetGuildArray();
+        Guild* GWCA_NULLABLE GetPlayerGuild();
+        Guild* GWCA_NULLABLE GetCurrentGH();
+        Guild* GWCA_NULLABLE GetGuildInfo(uint32_t guild_id);
         uint32_t GetPlayerGuildIndex();
-        wchar_t* GetPlayerGuildAnnouncement();
-        wchar_t* GetPlayerGuildAnnouncer();
+        wchar_t* GWCA_NULLABLE GetPlayerGuildAnnouncement();
+        wchar_t* GWCA_NULLABLE GetPlayerGuildAnnouncer();
         bool TravelGHForPlayer();
         bool TravelGHByKey(GHKey key);
         inline bool TravelGH() { return TravelGHForPlayer(); }
@@ -43,22 +43,22 @@ namespace GW::GuildMgr {
 
 #if !defined(GWCA_BUILD_EXPORTS)
 namespace GW::GuildMgr {
-    inline GuildArray* GetGuildArray()
+    inline GuildArray* GWCA_NULLABLE GetGuildArray()
     {
         return GWCA_CALL_C(GW_GuildMgr_GetGuildArray);
     }
 
-    inline Guild* GetPlayerGuild()
+    inline Guild* GWCA_NULLABLE GetPlayerGuild()
     {
         return GWCA_CALL_C(GW_GuildMgr_GetPlayerGuild);
     }
 
-    inline Guild* GetCurrentGH()
+    inline Guild* GWCA_NULLABLE GetCurrentGH()
     {
         return GWCA_CALL_C(GW_GuildMgr_GetCurrentGH);
     }
 
-    inline Guild* GetGuildInfo(uint32_t guild_id)
+    inline Guild* GWCA_NULLABLE GetGuildInfo(uint32_t guild_id)
     {
         return GWCA_CALL_C(GW_GuildMgr_GetGuildInfo, guild_id);
     }
@@ -68,12 +68,12 @@ namespace GW::GuildMgr {
         return GWCA_CALL_C(GW_GuildMgr_GetPlayerGuildIndex);
     }
 
-    inline wchar_t* GetPlayerGuildAnnouncement()
+    inline wchar_t* GWCA_NULLABLE GetPlayerGuildAnnouncement()
     {
         return GWCA_CALL_C(GW_GuildMgr_GetPlayerGuildAnnouncement);
     }
 
-    inline wchar_t* GetPlayerGuildAnnouncer()
+    inline wchar_t* GWCA_NULLABLE GetPlayerGuildAnnouncer()
     {
         return GWCA_CALL_C(GW_GuildMgr_GetPlayerGuildAnnouncer);
     }

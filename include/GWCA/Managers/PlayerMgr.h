@@ -31,29 +31,29 @@ namespace GW {
 
         uint32_t GetAmountOfPlayersInInstance();
 
-        PlayerArray* GetPlayerArray();
+        PlayerArray* GWCA_NULLABLE GetPlayerArray();
 
         // Get the player number of the currently logged in character
         PlayerNumber GetPlayerNumber();
 
-        Player *GetPlayerByID(uint32_t player_id = 0);
+        Player * GWCA_NULLABLE GetPlayerByID(uint32_t player_id = 0);
 
-        wchar_t *GetPlayerName(uint32_t player_id = 0);
+        wchar_t * GWCA_NULLABLE GetPlayerName(uint32_t player_id = 0);
 
         wchar_t* SetPlayerName(uint32_t player_id, const wchar_t *replace_name);
 
         bool ChangeSecondProfession(Constants::Profession prof, uint32_t hero_index = 0);
 
-        Player *GetPlayerByName(const wchar_t *name);
+        Player * GWCA_NULLABLE GetPlayerByName(const wchar_t *name);
 
         // Get the current progress of a title by id. If the title has no progress, this function will return nullptr
-        Title* GetTitleTrack(Constants::TitleID title_id);
+        Title* GWCA_NULLABLE GetTitleTrack(Constants::TitleID title_id);
 
         Constants::TitleID GetActiveTitleId();
 
-        Title* GetActiveTitle();
+        Title* GWCA_NULLABLE GetActiveTitle();
 
-        TitleClientData* GetTitleData(Constants::TitleID title_id);
+        TitleClientData* GWCA_NULLABLE GetTitleData(Constants::TitleID title_id);
     };
 }
 // C Interop API
@@ -98,7 +98,7 @@ namespace GW::PlayerMgr {
         return GWCA_CALL_C(GW_PlayerMgr_GetAmountOfPlayersInInstance);
     }
 
-    inline PlayerArray* GetPlayerArray()
+    inline PlayerArray* GWCA_NULLABLE GetPlayerArray()
     {
         return GWCA_CALL_C(GW_PlayerMgr_GetPlayerArray);
     }
@@ -108,12 +108,12 @@ namespace GW::PlayerMgr {
         return GWCA_CALL_C(GW_PlayerMgr_GetPlayerNumber);
     }
 
-    inline Player* GetPlayerByID(uint32_t player_id)
+    inline Player* GWCA_NULLABLE GetPlayerByID(uint32_t player_id)
     {
         return GWCA_CALL_C(GW_PlayerMgr_GetPlayerByID, player_id);
     }
 
-    inline wchar_t* GetPlayerName(uint32_t player_id)
+    inline wchar_t* GWCA_NULLABLE GetPlayerName(uint32_t player_id)
     {
         return GWCA_CALL_C(GW_PlayerMgr_GetPlayerName, player_id);
     }
@@ -128,12 +128,12 @@ namespace GW::PlayerMgr {
         return GWCA_CALL_C(GW_PlayerMgr_ChangeSecondProfession, prof, hero_index);
     }
 
-    inline Player* GetPlayerByName(const wchar_t* name)
+    inline Player* GWCA_NULLABLE GetPlayerByName(const wchar_t* name)
     {
         return GWCA_CALL_C(GW_PlayerMgr_GetPlayerByName, name);
     }
 
-    inline Title* GetTitleTrack(Constants::TitleID title_id)
+    inline Title* GWCA_NULLABLE GetTitleTrack(Constants::TitleID title_id)
     {
         return GWCA_CALL_C(GW_PlayerMgr_GetTitleTrack, title_id);
     }
@@ -143,12 +143,12 @@ namespace GW::PlayerMgr {
         return GWCA_CALL_C(GW_PlayerMgr_GetActiveTitleId);
     }
 
-    inline Title* GetActiveTitle()
+    inline Title* GWCA_NULLABLE GetActiveTitle()
     {
         return GWCA_CALL_C(GW_PlayerMgr_GetActiveTitle);
     }
 
-    inline TitleClientData* GetTitleData(Constants::TitleID title_id)
+    inline TitleClientData* GWCA_NULLABLE GetTitleData(Constants::TitleID title_id)
     {
         return GWCA_CALL_C(GW_PlayerMgr_GetTitleData, title_id);
     }

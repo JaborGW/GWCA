@@ -6,7 +6,7 @@
 
 namespace GW {
     struct AccountContext;
-    AccountContext* GetAccountContext();
+    AccountContext* GWCA_NULLABLE GetAccountContext();
 
     struct AccountUnlockedCount {
         uint32_t id;
@@ -40,7 +40,7 @@ namespace GW {
 
 #if !defined(GWCA_BUILD_EXPORTS)
 namespace GW {
-    inline AccountContext* GetAccountContext()
+    inline AccountContext* GWCA_NULLABLE GetAccountContext()
     {
         return GWCA_CALL_C(GW_GetAccountContext);
     }

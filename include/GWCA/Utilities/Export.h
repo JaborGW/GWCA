@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <GWCA/Utilities/Contracts.h>
 
 // GWCA is 32-bit only: every struct offset here comes from a 32-bit client, so a 64-bit build would read the wrong fields.
 static_assert(sizeof(void*) == 4,

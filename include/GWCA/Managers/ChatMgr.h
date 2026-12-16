@@ -77,20 +77,20 @@ namespace GW {
 		};
 
 
-		Chat::ChatBuffer* GetChatLog();
+		Chat::ChatBuffer* GWCA_NULLABLE GetChatLog();
 		bool AddToChatLog(wchar_t* message, uint32_t channel);
 		bool GetIsTyping();
 
-		bool SendChatCurrentA(const char* msg);
-		bool SendChatCurrentW(const wchar_t* msg);
-		bool SendChatChannelA(char channel, const char* msg);
-		bool SendChatChannelW(char channel, const wchar_t* msg);
-		bool SendWhisper(const wchar_t* to, const wchar_t* msg);
-        inline bool SendChat(const char* msg) { return SendChatCurrentA(msg); }
-        inline bool SendChat(const wchar_t* msg) { return SendChatCurrentW(msg); }
-        inline bool SendChat(char channel, const char* msg) { return SendChatChannelA(channel, msg); }
-        inline bool SendChat(char channel, const wchar_t* msg) { return SendChatChannelW(channel, msg); }
-        inline bool SendChat(const wchar_t* to, const wchar_t* msg) { return SendWhisper(to, msg); }
+		bool SendChatCurrentA(const char* msg) GWCA_GAME_THREAD;
+		bool SendChatCurrentW(const wchar_t* msg) GWCA_GAME_THREAD;
+		bool SendChatChannelA(char channel, const char* msg) GWCA_GAME_THREAD;
+		bool SendChatChannelW(char channel, const wchar_t* msg) GWCA_GAME_THREAD;
+		bool SendWhisper(const wchar_t* to, const wchar_t* msg) GWCA_GAME_THREAD;
+        inline bool SendChat(const char* msg) GWCA_GAME_THREAD { return SendChatCurrentA(msg); }
+        inline bool SendChat(const wchar_t* msg) GWCA_GAME_THREAD { return SendChatCurrentW(msg); }
+        inline bool SendChat(char channel, const char* msg) GWCA_GAME_THREAD { return SendChatChannelA(channel, msg); }
+        inline bool SendChat(char channel, const wchar_t* msg) GWCA_GAME_THREAD { return SendChatChannelW(channel, msg); }
+        inline bool SendChat(const wchar_t* to, const wchar_t* msg) GWCA_GAME_THREAD { return SendWhisper(to, msg); }
 
 		void WriteChatV(Channel channel, const wchar_t* format, va_list args);
 		inline void WriteChatF(Channel channel, const wchar_t* format, ...)
@@ -151,7 +151,7 @@ namespace GW::Chat {
 
 #if !defined(GWCA_BUILD_EXPORTS)
 namespace GW::Chat {
-    inline Chat::ChatBuffer* GetChatLog()
+    inline Chat::ChatBuffer* GWCA_NULLABLE GetChatLog()
     {
         return GWCA_CALL_C(GW_Chat_GetChatLog);
     }

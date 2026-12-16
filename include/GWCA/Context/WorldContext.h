@@ -8,7 +8,7 @@
 
 namespace GW {
     struct WorldContext;
-    WorldContext* GetWorldContext();
+    WorldContext* GWCA_NULLABLE GetWorldContext();
 
     namespace Constants {
         enum class Profession : uint32_t;
@@ -314,7 +314,7 @@ namespace GW {
 
 #if !defined(GWCA_BUILD_EXPORTS)
 namespace GW {
-    inline WorldContext* GetWorldContext()
+    inline WorldContext* GWCA_NULLABLE GetWorldContext()
     {
         return GWCA_CALL_C(GW_GetWorldContext);
     }

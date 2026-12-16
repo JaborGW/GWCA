@@ -132,7 +132,7 @@ namespace GW {
 	namespace Agents {
 
 		// Dialogs -- same as pressing button (id) while talking to an NPC.
-		bool SendDialog(uint32_t dialog_id);
+		bool SendDialog(uint32_t dialog_id) GWCA_GAME_THREAD;
 
 		// === Agent Array ===
 
@@ -146,21 +146,21 @@ namespace GW {
 		uint32_t GetEvaluatedTargetId();
 
 		// Returns Agentstruct Array of agents in compass range, full structs.
-		AgentArray* GetAgentArray();
+		AgentArray* GWCA_NULLABLE GetAgentArray();
 
 		// Get AgentArray Structures of player or target.
-		Agent* GetAgentByID(uint32_t id);
+		Agent* GWCA_NULLABLE GetAgentByID(uint32_t id);
 		// Get agent that we're currently observing
-		inline Agent* GetObservingAgent() { return GetAgentByID(GetObservingId()); }
+		inline Agent* GWCA_NULLABLE GetObservingAgent() { return GetAgentByID(GetObservingId()); }
 		// Get Agent of current target
-		inline Agent* GetTarget() { return GetAgentByID(GetTargetId()); }
+		inline Agent* GWCA_NULLABLE GetTarget() { return GetAgentByID(GetTargetId()); }
 		// Get Agent of current evaluated target - either auto target or actual target
-		inline Agent* GetEvaluatedTarget() { return GetAgentByID(GetEvaluatedTargetId()); }
+		inline Agent* GWCA_NULLABLE GetEvaluatedTarget() { return GetAgentByID(GetEvaluatedTargetId()); }
 
-		Agent* GetPlayerByID(uint32_t player_id);
+		Agent* GWCA_NULLABLE GetPlayerByID(uint32_t player_id);
 
 		// Get Agent of current logged in character
-		AgentLiving* GetControlledCharacter();
+		AgentLiving* GWCA_NULLABLE GetControlledCharacter();
 
 		bool GetAgentMatchesFlags(const Agent*, AgentTargetFlags flags = TargetFilter::Any);
 
@@ -170,37 +170,37 @@ namespace GW {
         bool IsObserving();
 
         // Get AgentLiving of current target
-        AgentLiving    *GetTargetAsAgentLiving();
+        AgentLiving    * GWCA_NULLABLE GetTargetAsAgentLiving();
 
         uint32_t GetAmountOfPlayersInInstance();
 
         // Alternate agent array readable beyond compass range; holds limited info and needs more exploration.
-        MapAgentArray* GetMapAgentArray();
+        MapAgentArray* GWCA_NULLABLE GetMapAgentArray();
         uint32_t CountAllegianceInRange(GW::Constants::Allegiance allegiance, float sqr_range);
 
-        AgentCharData* GetAgentCharData(uint32_t agent_id);
-        MapAgent* GetMapAgentByID(uint32_t agent_id);
+        AgentCharData* GWCA_NULLABLE GetAgentCharData(uint32_t agent_id);
+        MapAgent* GWCA_NULLABLE GetMapAgentByID(uint32_t agent_id);
 
         GW::Constants::ProfessionByte GetAgentPrimary(uint32_t agent_id);
         GW::Constants::ProfessionByte GetAgentSecondary(uint32_t agent_id);
         // === Other Arrays ===
-        PlayerArray* GetPlayerArray();
+        PlayerArray* GWCA_NULLABLE GetPlayerArray();
 
-        NPCArray* GetNPCArray();
-        NPC *GetNPCByID(uint32_t npc_id);
+        NPCArray* GWCA_NULLABLE GetNPCArray();
+        NPC * GWCA_NULLABLE GetNPCByID(uint32_t npc_id);
 
         // Change targeted agent to (Agent)
-        bool ChangeTarget(AgentID agent_id);
-        inline bool ChangeTarget(const Agent* agent) { return agent ? ChangeTarget(agent->agent_id) : false; }
+        bool ChangeTarget(AgentID agent_id) GWCA_GAME_THREAD;
+        inline bool ChangeTarget(const Agent* agent) GWCA_GAME_THREAD { return agent ? ChangeTarget(agent->agent_id) : false; }
 
         // Move to specified coordinates. Does nothing if the coordinate is outside the map.
-		bool Move(GamePos pos);
-        inline bool Move(float x, float y, uint32_t zplane = 0) { return Move(GamePos(x, y, zplane)); }
+		bool Move(GamePos pos) GWCA_GAME_THREAD;
+        inline bool Move(float x, float y, uint32_t zplane = 0) GWCA_GAME_THREAD { return Move(GamePos(x, y, zplane)); }
 
-        bool InteractAgent(const Agent* agent, bool call_target = false);
+        bool InteractAgent(const Agent* agent, bool call_target = false) GWCA_GAME_THREAD;
 
         // Returns name of player with selected login_number.
-        wchar_t *GetPlayerNameByLoginNumber(uint32_t login_number);
+        wchar_t * GWCA_NULLABLE GetPlayerNameByLoginNumber(uint32_t login_number);
 
         // Returns AgentID of player with selected login_number.
         uint32_t GetAgentIdByLoginNumber(uint32_t login_number);
@@ -208,10 +208,10 @@ namespace GW {
         AgentID GetHeroAgentID(uint32_t hero_index);
 
         // Might be bugged, avoid to use.
-		wchar_t* GetAgentEncNameByAgent(const Agent* agent);
-		wchar_t* GetAgentEncNameById(uint32_t agent_id);
-        inline wchar_t* GetAgentEncName(const Agent* agent) { return GetAgentEncNameByAgent(agent); }
-        inline wchar_t* GetAgentEncName(uint32_t agent_id) { return GetAgentEncNameById(agent_id); }
+		wchar_t* GWCA_NULLABLE GetAgentEncNameByAgent(const Agent* agent);
+		wchar_t* GWCA_NULLABLE GetAgentEncNameById(uint32_t agent_id);
+        inline wchar_t* GWCA_NULLABLE GetAgentEncName(const Agent* agent) { return GetAgentEncNameByAgent(agent); }
+        inline wchar_t* GWCA_NULLABLE GetAgentEncName(uint32_t agent_id) { return GetAgentEncNameById(agent_id); }
     };
 }
 // C Interop API
@@ -277,22 +277,22 @@ namespace GW::Agents {
         return GWCA_CALL_C(GW_Agents_GetEvaluatedTargetId);
     }
 
-    inline AgentArray* GetAgentArray()
+    inline AgentArray* GWCA_NULLABLE GetAgentArray()
     {
         return GWCA_CALL_C(GW_Agents_GetAgentArray);
     }
 
-    inline Agent* GetAgentByID(uint32_t id)
+    inline Agent* GWCA_NULLABLE GetAgentByID(uint32_t id)
     {
         return GWCA_CALL_C(GW_Agents_GetAgentByID, id);
     }
 
-    inline Agent* GetPlayerByID(uint32_t player_id)
+    inline Agent* GWCA_NULLABLE GetPlayerByID(uint32_t player_id)
     {
         return GWCA_CALL_C(GW_Agents_GetPlayerByID, player_id);
     }
 
-    inline AgentLiving* GetControlledCharacter()
+    inline AgentLiving* GWCA_NULLABLE GetControlledCharacter()
     {
         return GWCA_CALL_C(GW_Agents_GetControlledCharacter);
     }
@@ -312,7 +312,7 @@ namespace GW::Agents {
         return GWCA_CALL_C(GW_Agents_IsObserving);
     }
 
-    inline AgentLiving* GetTargetAsAgentLiving()
+    inline AgentLiving* GWCA_NULLABLE GetTargetAsAgentLiving()
     {
         return GWCA_CALL_C(GW_Agents_GetTargetAsAgentLiving);
     }
@@ -322,7 +322,7 @@ namespace GW::Agents {
         return GWCA_CALL_C(GW_Agents_GetAmountOfPlayersInInstance);
     }
 
-    inline MapAgentArray* GetMapAgentArray()
+    inline MapAgentArray* GWCA_NULLABLE GetMapAgentArray()
     {
         return GWCA_CALL_C(GW_Agents_GetMapAgentArray);
     }
@@ -332,12 +332,12 @@ namespace GW::Agents {
         return GWCA_CALL_C(GW_Agents_CountAllegianceInRange, allegiance, sqr_range);
     }
 
-    inline AgentCharData* GetAgentCharData(uint32_t agent_id)
+    inline AgentCharData* GWCA_NULLABLE GetAgentCharData(uint32_t agent_id)
     {
         return GWCA_CALL_C(GW_Agents_GetAgentCharData, agent_id);
     }
 
-    inline MapAgent* GetMapAgentByID(uint32_t agent_id)
+    inline MapAgent* GWCA_NULLABLE GetMapAgentByID(uint32_t agent_id)
     {
         return GWCA_CALL_C(GW_Agents_GetMapAgentByID, agent_id);
     }
@@ -352,17 +352,17 @@ namespace GW::Agents {
         return GWCA_CALL_C(GW_Agents_GetAgentSecondary, agent_id);
     }
 
-    inline PlayerArray* GetPlayerArray()
+    inline PlayerArray* GWCA_NULLABLE GetPlayerArray()
     {
         return GWCA_CALL_C(GW_Agents_GetPlayerArray);
     }
 
-    inline NPCArray* GetNPCArray()
+    inline NPCArray* GWCA_NULLABLE GetNPCArray()
     {
         return GWCA_CALL_C(GW_Agents_GetNPCArray);
     }
 
-    inline NPC* GetNPCByID(uint32_t npc_id)
+    inline NPC* GWCA_NULLABLE GetNPCByID(uint32_t npc_id)
     {
         return GWCA_CALL_C(GW_Agents_GetNPCByID, npc_id);
     }
@@ -382,7 +382,7 @@ namespace GW::Agents {
         return GWCA_CALL_C(GW_Agents_InteractAgent, agent, call_target);
     }
 
-    inline wchar_t* GetPlayerNameByLoginNumber(uint32_t login_number)
+    inline wchar_t* GWCA_NULLABLE GetPlayerNameByLoginNumber(uint32_t login_number)
     {
         return GWCA_CALL_C(GW_Agents_GetPlayerNameByLoginNumber, login_number);
     }
@@ -397,12 +397,12 @@ namespace GW::Agents {
         return GWCA_CALL_C(GW_Agents_GetHeroAgentID, hero_index);
     }
 
-    inline wchar_t* GetAgentEncNameByAgent(const Agent* agent)
+    inline wchar_t* GWCA_NULLABLE GetAgentEncNameByAgent(const Agent* agent)
     {
         return GWCA_CALL_C(GW_Agents_GetAgentEncNameByAgent, agent);
     }
 
-    inline wchar_t* GetAgentEncNameById(uint32_t agent_id)
+    inline wchar_t* GWCA_NULLABLE GetAgentEncNameById(uint32_t agent_id)
     {
         return GWCA_CALL_C(GW_Agents_GetAgentEncNameById, agent_id);
     }

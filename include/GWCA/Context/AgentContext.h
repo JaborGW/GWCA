@@ -6,7 +6,7 @@
 
 namespace GW {
     struct AgentContext;
-    AgentContext* GetAgentContext();
+    AgentContext* GWCA_NULLABLE GetAgentContext();
 
     struct AgentMovement;
     struct Agent;
@@ -65,7 +65,7 @@ namespace GW {
 
 #if !defined(GWCA_BUILD_EXPORTS)
 namespace GW {
-    inline AgentContext* GetAgentContext()
+    inline AgentContext* GWCA_NULLABLE GetAgentContext()
     {
         return GWCA_CALL_C(GW_GetAgentContext);
     }

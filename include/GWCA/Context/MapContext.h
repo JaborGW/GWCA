@@ -285,7 +285,7 @@ namespace GW {
         /* +h0134 */ uint32_t h0134;
     };
     static_assert(sizeof(MapContext) == 0x138, "struct MapContext has incorrect size");
-    MapContext* GetMapContext();
+    MapContext* GWCA_NULLABLE GetMapContext();
 }
 
 namespace GW {
@@ -294,7 +294,7 @@ namespace GW {
 
 #if !defined(GWCA_BUILD_EXPORTS)
 namespace GW {
-    inline MapContext* GetMapContext()
+    inline MapContext* GWCA_NULLABLE GetMapContext()
     {
         return GWCA_CALL_C(GW_GetMapContext);
     }
