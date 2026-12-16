@@ -5,7 +5,11 @@ whose GWCA_CALL_C calls the export directly, so each export a plugin really uses
 Exact, unlike grepping: wrappers calling wrappers and unused inline functions are handled by the compiler.
 
 usage: plugin_exports.py [GWToolboxpp checkout, default ../GWToolboxpp] [--targets A,B,...] [--out file.json]
-       (default: every speedrun plugin, into docs/plugin_exports.json)
+                         [--build dir] [--work dir] [--check [--remove file]]
+       (default: every speedrun plugin of build/Windows/release, into docs/plugin_exports.json)
+
+--check writes nothing: it fails (exit 1) if a target uses an export gwca_open doesn't implement, and deletes the
+--remove file (the plugin dll just built) so a plugin that would call a stub is never installed by mistake.
 """
 import json
 import pathlib
@@ -26,9 +30,9 @@ def option(name):
 POSITIONAL = [a for i, a in enumerate(sys.argv[1:], 1) if not a.startswith("--") and not sys.argv[i - 1].startswith("--")]
 REPO = pathlib.Path(POSITIONAL[0]) if POSITIONAL else ROOT.parent / "GWToolboxpp"
 RESULT = pathlib.Path(option("--out")) if option("--out") else ROOT / "docs/plugin_exports.json"
-BUILD = REPO / "build/Windows/release"
+BUILD = (pathlib.Path(option("--build")) if option("--build") else REPO / "build/Windows/release").resolve()
 NM = REPO / ".toolchain/llvm-mingw-windows/bin/llvm-nm.exe"
-OUT = ROOT / "build/plugin_exports"
+OUT = (pathlib.Path(option("--work")) if option("--work") else ROOT / "build/plugin_exports").resolve()
 HEADERS = OUT / "include"
 OBJECTS = OUT / "obj"
 
@@ -102,8 +106,29 @@ def main():
     for plugin, file, error in failures:
         print(f"FAILED {plugin} {file}\n{error}", file=sys.stderr)
     result = {name: sorted(plugins) for name, plugins in sorted(usage.items())}
+    if "--check" in sys.argv:
+        sys.exit(check(result, failures))
     RESULT.write_text(json.dumps(result, indent=1))
     print(f"{len(jobs)} sources, {len(failures)} failed, {len(result)} exports used")
+
+
+def implemented():
+    out = subprocess.run([sys.executable, ROOT / "tools/gen_exports.py", ROOT / "include", ROOT / "src", OUT / "unused.cpp", "--list-implemented"],
+                         capture_output=True, text=True, check=True).stdout
+    return {line[2:].strip() for line in out.splitlines() if line.startswith("+ ")}
+
+
+def check(usage, failures):
+    stubbed = {name: plugins for name, plugins in usage.items() if name not in implemented()}
+    for name, plugins in stubbed.items():
+        print(f"error: {', '.join(plugins)} uses {name}, which gwca_open only stubs (it would return zero)", file=sys.stderr)
+    if failures:
+        print("error: sources that failed to compile weren't checked", file=sys.stderr)
+    if not (stubbed or failures):
+        return 0
+    if option("--remove"):
+        pathlib.Path(option("--remove")).unlink(missing_ok=True)
+    return 1
 
 
 main()

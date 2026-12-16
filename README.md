@@ -92,3 +92,7 @@ The tests map them with `DONT_RESOLVE_DLL_REFERENCES`, which runs none of their 
 Tools for finding patterns: `tools/disasm.py` (disassemble around an assertion, a byte pattern or an address in any
 client), `tools/relocate.py` (re-find a function of an old client in a newer one through the assertions inside it),
 and `tools/legacy_scan_report.py` (how the original GWCA's patterns fare on a client).
+
+Plugins built against gwca_open (the toolbox's `GWTOOLBOX_PLUGINS_OPEN_GWCA`, branch `open-gwca`) are checked as they
+link: `tools/check_plugin_link.py` runs `plugin_exports.py --check` on the plugin's sources, and a plugin that uses an
+export gwca_open only stubs fails its build, with its dll deleted.
