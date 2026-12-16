@@ -1,8 +1,8 @@
 # gwca_open
 
-An open-source reimplementation of GWCA 4.13.1's C interface, built from the original open GWCA (branch `master`,
+An open-source reimplementation of GWCA 4.13.2's C interface, built from the original open GWCA (branch `master`,
 also at https://github.com/JaborGW/GWCA) and the current GWCA headers. It doesn't have to match the closed `gwca.dll`
-byte for byte: it exports the same C functions with the same headers, so anything built against GWCA 4.13.1 binds to
+byte for byte: it exports the same C functions with the same headers, so anything built against GWCA 4.13.2 binds to
 `gwca_open.dll` unchanged.
 
 The first goal is everything the speedrun plugins use, running alongside the toolbox's own closed GWCA: the toolbox
@@ -17,7 +17,8 @@ Miracle444, TheArkanaProject: the GWA2 project.
 ## Layout
 
 ```
-include/GWCA/        the API: GWCA 4.13.1's headers plus compile-time contracts; the C ABI is upstream's, unchanged
+include/GWCA/        the API: GWCA 4.13.2's headers plus compile-time contracts; the C ABI is upstream's, unchanged
+upstream/            the release's own headers and pin (gwca.json), unchanged: what include/ is checked against
 src/                 the implementation, one file per area (Agents, Chat, UI, ...)
 src/Lookup.h         every address found in the client is a registered Lookup (see below)
 tools/gen_exports.py generates a stub for every export src/ doesn't implement (run by the build)

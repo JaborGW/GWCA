@@ -77,16 +77,24 @@ reported past `g`. Reach nested parts through getters (`GetPartyContext()`, `Get
 
 ## Our headers
 
-`include/` is ours: GWCA 4.13.1's headers (MIT) plus the contracts. Everything a consumer binds against stays exactly
+`include/` is ours: GWCA 4.13.2's headers (MIT) plus the contracts. Everything a consumer binds against stays exactly
 upstream's, so code built against `include/` runs on the closed `gwca.dll` as well as on gwca_open: the `extern "C"`
 export declarations, `GWCA/Utilities/Version.h` and `GWCA/RuntimeLayout.h`. Anything else may change.
 
-Taking new upstream headers:
+`upstream/` keeps the release's own headers, unchanged, and its pin (`gwca.json`: tag, ABI, asset hashes). It is what the
+ABI check compares `include/` with, and the base the next release's changes are merged from.
 
-1. Put them over `include/` (keep `GWCA/Utilities/Contracts.h`, and redo the three other changes `check_abi.py --diff`
-   lists: the include in `Export.h`, `AssertOnGameThread` in `GameThreadMgr.h`, the format attribute in `Debug.h`).
-2. `python tools/apply_contracts.py include`: marks new getters and game-thread functions. Read what it prints.
-3. `python tools/check_abi.py include <the new upstream include> --diff`, then build and run the tests.
+Taking a new release (its headers are in the release's `GWCA-headers.zip`, or vendored in GWToolboxpp's
+`Dependencies/GWCA/include` once it has taken the release):
+
+1. Replace `upstream/include` with the new headers, and `upstream/gwca.json` with the new pin.
+2. Apply the same change to `include/`, merged around the contracts:
+   `git diff --full-index --relative=upstream/ -- upstream/include | git apply -3`. Resolve any conflict by keeping
+   upstream's change plus our marker.
+3. `python tools/apply_contracts.py include`: marks new getters and game-thread functions. Read what it prints.
+4. `python tools/check_abi.py include upstream/include --diff` should list only the contracts and our three other
+   changes (the include in `Export.h`, `AssertOnGameThread` in `GameThreadMgr.h`, the format attribute in `Debug.h`).
+   Then build and run the tests: gwca_open's sources may use structs the release changed.
 
 ## Tests
 
@@ -96,7 +104,7 @@ Taking new upstream headers:
 | `contracts_threads` | `tests/contracts/ThreadRoles.cpp`: the calls `-Wthread-safety` must flag and those it must accept (clang `-verify`) |
 | `contracts_nullability` | `tests/contracts/Nullability.cpp`: the same for the analyzer, with crashes from the history |
 | `contracts_applied` | `apply_contracts.py --check`: nothing unmarked |
-| `abi` | `check_abi.py` against `GWCA_UPSTREAM_INCLUDE` (default: GWToolboxpp's vendored copy, which must stay pristine) |
+| `abi` | `check_abi.py` against `upstream/include` (`GWCA_UPSTREAM_INCLUDE` to compare with another copy) |
 
 ## gwca_open at runtime
 

@@ -45,9 +45,8 @@ endif()
 # A getter or game-thread function arriving with new upstream headers fails here until tools/apply_contracts.py marks it.
 add_test(NAME contracts_applied COMMAND Python3::Interpreter "${PROJECT_SOURCE_DIR}/tools/apply_contracts.py" "${PROJECT_SOURCE_DIR}/include" --check)
 
-# Our headers may add contracts but never change the C ABI: compared with upstream's own (a pristine copy, such as the
-# one GWToolboxpp vendors).
-set(GWCA_UPSTREAM_INCLUDE "${PROJECT_SOURCE_DIR}/../GWToolboxpp/Dependencies/GWCA/include" CACHE PATH "upstream GWCA headers the ABI check compares with")
+# Our headers may add contracts but never change the C ABI: compared with the release's own, kept in upstream/.
+set(GWCA_UPSTREAM_INCLUDE "${PROJECT_SOURCE_DIR}/upstream/include" CACHE PATH "upstream GWCA headers the ABI check compares with")
 if(EXISTS "${GWCA_UPSTREAM_INCLUDE}/GWCA/RuntimeLayout.h")
     add_test(NAME abi COMMAND Python3::Interpreter "${PROJECT_SOURCE_DIR}/tools/check_abi.py" "${PROJECT_SOURCE_DIR}/include" "${GWCA_UPSTREAM_INCLUDE}")
 else()
