@@ -185,7 +185,8 @@ namespace GW::Chat {
     extern "C" bool __cdecl GW_Chat_SendChatChannelA(char channel, const char* msg) noexcept
     {
         wchar_t buffer[140];
-        const int written = msg ? swprintf(buffer, 140, L"%S", msg) : -1;
+        // %hs: a narrow string under both MSVC and MinGW (%S is narrow only in MSVC's wide printf).
+        const int written = msg ? swprintf(buffer, 140, L"%hs", msg) : -1;
         return written > 0 && written < 140 && GW_Chat_SendChatChannelW(channel, buffer);
     }
 
