@@ -26,7 +26,7 @@ namespace {
         }
     }
 
-    void __cdecl OnUseItem(const uint32_t item_id)
+    GWCA_GAME_THREAD void __cdecl OnUseItem(const uint32_t item_id)
     {
         GW::Hook::EnterHook();
         GW::UI::SendUIMessage(GW::UI::UIMessage::kSendUseItem, reinterpret_cast<void*>(static_cast<uintptr_t>(item_id)));

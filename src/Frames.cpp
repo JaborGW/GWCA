@@ -80,7 +80,7 @@ namespace {
         return GW::UI::GetChildFrame(GW::UI::GetFrameByLabel(L"Game"), 6);
     }
 
-    bool SendKey(const UIMessage message, const ControlAction key, Frame* target)
+    GWCA_GAME_THREAD bool SendKey(const UIMessage message, const ControlAction key, Frame* target)
     {
         UIPacket::kKeyAction action{};
         action.gw_key = key;
@@ -92,7 +92,7 @@ namespace {
         Frame* target;
     };
 
-    void __cdecl ReleaseKey(void* context)
+    GWCA_GAME_THREAD void __cdecl ReleaseKey(void* context)
     {
         const auto key = static_cast<Key*>(context);
         SendKey(UIMessage::kKeyUp, key->key, key->target);
@@ -140,8 +140,9 @@ namespace GW::UI {
 
     // To the frame's callbacks, like the original GWCA, so basic messages (keys) work as well as extended ones.
     // TODO: frame message callbacks (RegisterFrameUIMessageCallback) need a hook here; nothing uses them yet.
-    extern "C" bool __cdecl GW_UI_SendFrameUIMessage(UI::Frame* frame, UI::UIMessage message_id, void* wParam, void* lParam) noexcept
+    extern "C" GWCA_GAME_THREAD bool __cdecl GW_UI_SendFrameUIMessage(UI::Frame* frame, UI::UIMessage message_id, void* wParam, void* lParam) noexcept
     {
+        GWCAOpen::ExpectGameThread(__func__);
         static const auto sender = ReadFrameSender(SendFrameUIMessageByIdFunction.Resolve());
         if (!sender.function || !IsValid(frame)) {
             return false;
@@ -156,19 +157,22 @@ namespace GW::UI {
         return true;
     }
 
-    extern "C" bool __cdecl GW_UI_Keydown(ControlAction key, Frame* target) noexcept
+    extern "C" GWCA_GAME_THREAD bool __cdecl GW_UI_Keydown(ControlAction key, Frame* target) noexcept
     {
+        GWCAOpen::ExpectGameThread(__func__);
         return SendKey(UIMessage::kKeyDown, key, target);
     }
 
-    extern "C" bool __cdecl GW_UI_Keyup(ControlAction key, Frame* target) noexcept
+    extern "C" GWCA_GAME_THREAD bool __cdecl GW_UI_Keyup(ControlAction key, Frame* target) noexcept
     {
+        GWCAOpen::ExpectGameThread(__func__);
         return SendKey(UIMessage::kKeyUp, key, target);
     }
 
     // As in the original GWCA: key down now, key up through the game thread (immediately when already on it).
-    extern "C" bool __cdecl GW_UI_Keypress(ControlAction key, Frame* target) noexcept
+    extern "C" GWCA_GAME_THREAD bool __cdecl GW_UI_Keypress(ControlAction key, Frame* target) noexcept
     {
+        GWCAOpen::ExpectGameThread(__func__);
         if (!GW_UI_Keydown(key, target)) {
             return false;
         }

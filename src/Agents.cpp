@@ -171,16 +171,18 @@ namespace GW::Agents {
     }
 
     // Sent as GWCA's internal kSendDialog, so callbacks can see or block it; to the agent or gadget the dialog is with.
-    extern "C" bool __cdecl GW_Agents_SendDialog(uint32_t dialog_id) noexcept
+    extern "C" GWCA_GAME_THREAD bool __cdecl GW_Agents_SendDialog(uint32_t dialog_id) noexcept
     {
+        GWCAOpen::ExpectGameThread(__func__);
         if (!GW_Agents_GetAgentByID(dialog_agent_id)) {
             return false;
         }
         return GW::UI::SendUIMessage(GW::UI::UIMessage::kSendDialog, reinterpret_cast<void*>(static_cast<uintptr_t>(dialog_id)));
     }
 
-    extern "C" bool __cdecl GW_Agents_ChangeTarget(AgentID agent_id) noexcept
+    extern "C" GWCA_GAME_THREAD bool __cdecl GW_Agents_ChangeTarget(AgentID agent_id) noexcept
     {
+        GWCAOpen::ExpectGameThread(__func__);
         GW::UI::UIPacket::kSendChangeTarget packet = {static_cast<uint32_t>(agent_id), 0};
         return ChangeTargetFunction.Resolve() && GW::UI::SendUIMessage(GW::UI::UIMessage::kSendChangeTarget, &packet);
     }

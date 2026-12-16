@@ -32,6 +32,13 @@ target_include_directories(gwca_core PUBLIC include src "${GENERATED}")
 # Built like a consumer (no GWCA_BUILD_EXPORTS), so the headers' inline C++ wrappers exist and call through the table the
 # dll binds to itself; only GWCA_API changes, to export the C functions instead of importing them.
 target_compile_definitions(gwca_core PUBLIC "GWCA_API=__attribute__((dllexport))" NOMINMAX WIN32_LEAN_AND_MEAN)
+# For our own sources (consumers choose their own): the contracts (docs/contracts.md), printf formats, and cheap runtime
+# checks: libc++'s fast hardening (std container bounds, empty optionals), stack canaries, zeroed locals. Debug builds
+# also trap on null dereferences and out-of-bounds array indexing. Before the -Wno- options, which must win over -Wextra.
+target_compile_options(gwca_core PRIVATE -Wall -Wextra -Wthread-safety -Wformat -Wformat-security
+    -fstack-protector-strong -ftrivial-auto-var-init=zero
+    $<$<CONFIG:Debug>:-fsanitize=bounds,null,return,unreachable,vla-bound,builtin -fsanitize-trap=all>)
+target_compile_definitions(gwca_core PRIVATE _LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST)
 target_compile_options(gwca_core PUBLIC -Wno-unused-parameter -Wno-microsoft-cast -Wno-return-type-c-linkage)
 target_link_libraries(gwca_core PUBLIC minhook winmm)
 

@@ -94,7 +94,7 @@ namespace {
         }
     }
 
-    bool SendWorldAction(const GW::WorldActionId action, const uint32_t agent_id, const bool call_target)
+    GWCA_GAME_THREAD bool SendWorldAction(const GW::WorldActionId action, const uint32_t agent_id, const bool call_target)
     {
         static const bool handler = DoWorldActionFunction.Resolve() &&
                                     GWCAOpen::RegisterUIMessage(&world_action_entry, GW::UI::UIMessage::kSendWorldAction, OnSendWorldAction, nullptr, 0x1);
@@ -122,8 +122,9 @@ namespace {
 }
 
 namespace GW::Agents {
-    extern "C" bool __cdecl GW_Agents_InteractAgent(const Agent* agent, bool call_target) noexcept
+    extern "C" GWCA_GAME_THREAD bool __cdecl GW_Agents_InteractAgent(const Agent* agent, bool call_target) noexcept
     {
+        GWCAOpen::ExpectGameThread(__func__);
         if (!agent) {
             return false;
         }
@@ -146,8 +147,9 @@ namespace GW::Agents {
         return SendWorldAction(WorldActionId::InteractPlayerOrOther, agent->agent_id, call_target);
     }
 
-    extern "C" bool __cdecl GW_Agents_Move(GamePos pos) noexcept
+    extern "C" GWCA_GAME_THREAD bool __cdecl GW_Agents_Move(GamePos pos) noexcept
     {
+        GWCAOpen::ExpectGameThread(__func__);
         const auto move = Function<MoveTo_pt>(MoveToFunction);
         if (!move) {
             return false;
@@ -192,8 +194,9 @@ namespace GW::Items {
     }
 
     // Quantity 0 (or more than the stack) moves the whole stack.
-    extern "C" bool __cdecl GW_Items_MoveItem(const Item* item, const Bag* bag, uint32_t slot, uint32_t quantity) noexcept
+    extern "C" GWCA_GAME_THREAD bool __cdecl GW_Items_MoveItem(const Item* item, const Bag* bag, uint32_t slot, uint32_t quantity) noexcept
     {
+        GWCAOpen::ExpectGameThread(__func__);
         const auto move = Function<MoveItem_pt>(MoveItemFunction);
         if (!move || !item || !bag || bag->items.size() < slot) {
             return false;
@@ -251,8 +254,9 @@ namespace GW::QuestMgr {
 
 namespace GW::SkillbarMgr {
     // As in the original GWCA: target, then press the skill's key.
-    extern "C" bool __cdecl GW_SkillbarMgr_UseSkill(uint32_t slot, uint32_t target) noexcept
+    extern "C" GWCA_GAME_THREAD bool __cdecl GW_SkillbarMgr_UseSkill(uint32_t slot, uint32_t target) noexcept
     {
+        GWCAOpen::ExpectGameThread(__func__);
         if (slot >= 8) {
             return false;
         }
@@ -262,8 +266,9 @@ namespace GW::SkillbarMgr {
         return GW::UI::Keypress(static_cast<GW::UI::ControlAction>(static_cast<uint32_t>(GW::UI::ControlAction_UseSkill1) + slot), nullptr);
     }
 
-    extern "C" bool __cdecl GW_SkillbarMgr_UseSkillByID(uint32_t skill_id, uint32_t target) noexcept
+    extern "C" GWCA_GAME_THREAD bool __cdecl GW_SkillbarMgr_UseSkillByID(uint32_t skill_id, uint32_t target) noexcept
     {
+        GWCAOpen::ExpectGameThread(__func__);
         const auto slot = GW::SkillbarMgr::GetSkillSlot(static_cast<Constants::SkillID>(skill_id));
         return slot >= 0 && GW_SkillbarMgr_UseSkill(static_cast<uint32_t>(slot), target);
     }

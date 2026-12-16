@@ -8,6 +8,7 @@
 #include <cwchar>
 #include <cwctype>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -125,7 +126,7 @@ namespace {
         }
     }
 
-    void __cdecl OnSendChat(wchar_t* message, uint32_t agent_id)
+    GWCA_GAME_THREAD void __cdecl OnSendChat(wchar_t* message, uint32_t agent_id)
     {
         GW::Hook::EnterHook();
         GW::UI::UIPacket::kSendChatMessage packet = {message, agent_id};
@@ -154,6 +155,25 @@ namespace {
     std::wstring EncodeLiteral(const wchar_t* text)
     {
         return std::wstring(L"\x108\x107") + (text ? text : L"") + L"\x1";
+    }
+
+    GWCA_GAME_THREAD void WriteToChatLog(GW::Chat::Channel channel, std::wstring& message)
+    {
+        GW::UI::UIChatMessage param;
+        param.channel = param.channel2 = channel;
+        param.message = message.data();
+        GW::UI::SendUIMessage(GW::UI::UIMessage::kWriteToChatLog, &param);
+    }
+
+    struct PendingChatMessage {
+        GW::Chat::Channel channel;
+        std::wstring message;
+    };
+
+    GWCA_GAME_THREAD void __cdecl WritePendingChatMessage(void* context)
+    {
+        const std::unique_ptr<PendingChatMessage> pending(static_cast<PendingChatMessage*>(context));
+        WriteToChatLog(pending->channel, pending->message);
     }
 }
 
@@ -204,8 +224,9 @@ namespace GW::Chat {
         return focused && *reinterpret_cast<uint32_t*>(focused) != 0;
     }
 
-    extern "C" bool __cdecl GW_Chat_SendChatChannelW(char channel, const wchar_t* msg) noexcept
+    extern "C" GWCA_GAME_THREAD bool __cdecl GW_Chat_SendChatChannelW(char channel, const wchar_t* msg) noexcept
     {
+        GWCAOpen::ExpectGameThread(__func__);
         const auto send = Sender();
         if (!send || !msg || !*msg || GW_Chat_GetChannel(channel) == CHANNEL_UNKNOW) {
             return false;
@@ -219,8 +240,9 @@ namespace GW::Chat {
         return true;
     }
 
-    extern "C" bool __cdecl GW_Chat_SendChatChannelA(char channel, const char* msg) noexcept
+    extern "C" GWCA_GAME_THREAD bool __cdecl GW_Chat_SendChatChannelA(char channel, const char* msg) noexcept
     {
+        GWCAOpen::ExpectGameThread(__func__);
         wchar_t buffer[140];
         // %hs: a narrow string under both MSVC and MinGW (%S is narrow only in MSVC's wide printf).
         const int written = msg ? swprintf(buffer, 140, L"%hs", msg) : -1;
@@ -245,10 +267,16 @@ namespace GW::Chat {
             }
         }
         // TODO: transient messages (shown but not kept in the chat log) need the chat log hook; logged for now.
-        GW::UI::UIChatMessage param;
-        param.channel = param.channel2 = channel;
-        param.message = message.data();
-        GW::UI::SendUIMessage(GW::UI::UIMessage::kWriteToChatLog, &param);
+        // Like the closed GWCA, callable from any thread: off the game thread the message is copied and queued.
+        if (GW::GameThread::IsInGameThread()) {
+            GW::GameThread::AssertOnGameThread();
+            WriteToChatLog(channel, message);
+            return;
+        }
+        auto pending = std::make_unique<PendingChatMessage>(channel, std::move(message));
+        if (GW::GameThread::Enqueue(WritePendingChatMessage, pending.get(), 0)) {
+            pending.release();
+        }
     }
 
     extern "C" void __cdecl GW_Chat_WriteChat(Channel channel, const wchar_t* message, const wchar_t* sender, bool transient) noexcept

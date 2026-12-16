@@ -142,8 +142,9 @@ namespace GWCAOpen {
 }
 
 namespace GW::UI {
-    extern "C" bool __cdecl GW_UI_SendUIMessage(UIMessage msgid, void* wParam, void* lParam) noexcept
+    extern "C" GWCA_GAME_THREAD bool __cdecl GW_UI_SendUIMessage(UIMessage msgid, void* wParam, void* lParam) noexcept
     {
+        GWCAOpen::ExpectGameThread(__func__);
         // Through our callbacks only once the hook is in; before that nobody can have registered one.
         return EnsureHook() ? Dispatch(msgid, wParam, lParam) : RawSend(msgid, wParam, lParam);
     }

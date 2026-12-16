@@ -5,7 +5,11 @@
 #include "Lookup.h"
 
 #include <algorithm>
+#include <atomic>
+#include <format>
 #include <mutex>
+#include <set>
+#include <string>
 #include <vector>
 
 namespace {
@@ -33,7 +37,8 @@ namespace {
     std::recursive_mutex mutex;
     std::vector<Task> tasks;
     std::vector<Callback> callbacks;
-    DWORD game_thread_id = 0;
+    // Written by the frame hook, read from any thread.
+    std::atomic<DWORD> game_thread_id = 0;
 
     using Frame_pt = void(__cdecl*)(void*, void*, void*, void*);
     Frame_pt frame_trampoline = nullptr;
@@ -94,7 +99,8 @@ namespace GW::GameThread {
     extern "C" bool __cdecl GW_GameThread_IsInGameThread() noexcept
     {
         EnsureHook();
-        return game_thread_id && GetCurrentThreadId() == game_thread_id;
+        const DWORD id = game_thread_id;
+        return id && GetCurrentThreadId() == id;
     }
 
     extern "C" bool __cdecl GW_GameThread_Enqueue(NativeTaskCallback callback, void* context, uint32_t force_enqueue) noexcept
@@ -128,4 +134,24 @@ namespace GW::GameThread {
         callbacks.insert(at, {altitude, entry, callback, context});
         return true;
     }
+}
+
+void GWCAOpen::ExpectGameThread(const char* name) noexcept
+{
+    EnsureHook();
+    const DWORD game = game_thread_id;
+    const DWORD current = GetCurrentThreadId();
+    // Before the first frame nobody knows the game thread yet.
+    if (!game || current == game) {
+        return;
+    }
+    static std::mutex noted_mutex;
+    static std::set<std::string> noted;
+    {
+        std::lock_guard lock(noted_mutex);
+        if (!noted.insert(name).second) {
+            return;
+        }
+    }
+    OutputDebugStringA(std::format("[gwca_open] {} called off the game thread (thread {}, game thread {})\n", name, current, game).c_str());
 }

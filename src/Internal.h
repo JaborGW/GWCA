@@ -39,4 +39,8 @@ namespace GWCAOpen {
     void StartUIMessageTrackers();
     // Installs the SendUIMessage hook (and so the trackers) if nothing has yet.
     bool EnsureUIHook();
+
+    // For exports the C++ API marks GWCA_GAME_THREAD: a call from another thread is noted once per export
+    // (OutputDebugString, with both thread ids), for consumers built without -Wthread-safety. One thread id compare.
+    void ExpectGameThread(const char* name) noexcept;
 }
