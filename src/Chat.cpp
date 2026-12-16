@@ -33,6 +33,41 @@ namespace {
     GWCA_LOOKUP_REFINED(FocusedEditPointer, Data, FocusedEditFromAssertion,
                         {.pattern = "CtlEdit.cpp", .message = "charCount >= 1"});
 
+    // The edit control's message handler, which holds that assertion 0x1C9 bytes in (2026-12).
+    GWCA_LOOKUP(EditControlHandler, Function,
+                {.pattern = "CtlEdit.cpp", .step = Step::FunctionStart, .message = "charCount >= 1", .range = 0x400});
+
+    using EditControlHandler_pt = void(__cdecl*)(GW::UI::InteractionMessage* message, void* wParam, void* lParam);
+    EditControlHandler_pt edit_control_trampoline = nullptr;
+
+    // Destroying the focused edit control leaves its id as the focused one (the handler's kDestroyFrame case never
+    // writes it), so GetIsTyping would stay true until another control takes focus.
+    void __cdecl OnEditControlMessage(GW::UI::InteractionMessage* message, void* wParam, void* lParam)
+    {
+        GW::Hook::EnterHook();
+        if (message && message->message_id == GW::UI::UIMessage::kDestroyFrame) {
+            const auto focused = reinterpret_cast<uint32_t*>(FocusedEditPointer.Resolve());
+            if (focused && *focused == message->frame_id) {
+                *focused = 0;
+            }
+        }
+        edit_control_trampoline(message, wParam, lParam);
+        GW::Hook::LeaveHook();
+    }
+
+    bool EnsureEditControlHook()
+    {
+        static const bool installed = [] {
+            void* target = reinterpret_cast<void*>(EditControlHandler.Resolve());
+            if (!target || GW::Hook::CreateHook(&target, GW::Hook::HookTarget(reinterpret_cast<uintptr_t>(&OnEditControlMessage)), reinterpret_cast<void**>(&edit_control_trampoline)) != 0) {
+                return false;
+            }
+            GW::Hook::EnableHooks(target);
+            return true;
+        }();
+        return installed;
+    }
+
     using SendChat_pt = void(__cdecl*)(wchar_t* message, uint32_t agent_id);
     SendChat_pt send_chat_trampoline = nullptr;
 
@@ -101,6 +136,7 @@ namespace {
     bool EnsureHook()
     {
         static const bool installed = [] {
+            EnsureEditControlHook();
             if (!GW::UI::RegisterUIMessageCallback(&send_chat_entry, GW::UI::UIMessage::kSendChatMessage, OnSendChatMessage, nullptr, 0x1)) {
                 return false;
             }
@@ -163,6 +199,7 @@ namespace GW::Chat {
 
     extern "C" bool __cdecl GW_Chat_GetIsTyping() noexcept
     {
+        EnsureEditControlHook();
         const auto focused = FocusedEditPointer.Resolve();
         return focused && *reinterpret_cast<uint32_t*>(focused) != 0;
     }
