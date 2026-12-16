@@ -17,13 +17,18 @@ Miracle444, TheArkanaProject: the GWA2 project.
 ## Layout
 
 ```
-include/GWCA/        the GWCA 4.13.1 headers: the API, unchanged
+include/GWCA/        the API: GWCA 4.13.1's headers plus compile-time contracts; the C ABI is upstream's, unchanged
 src/                 the implementation, one file per area (Agents, Chat, UI, ...)
 src/Lookup.h         every address found in the client is a registered Lookup (see below)
 tools/gen_exports.py generates a stub for every export src/ doesn't implement (run by the build)
+tools/apply_contracts.py  marks game-thread functions and nullable getters in the headers (after an upstream update)
+tools/check_abi.py   checks the headers still bind to the closed gwca.dll: exports, ABI version, runtime layout
 tests/BindTest.cpp   loads gwca_open.dll like a consumer and binds all 550 exports
 tests/PatternTests   runs every Lookup against client binaries offline
+tests/contracts/     what -Wthread-safety and the nullability analyzer must flag, and must accept
 docs/coverage.md     which plugin needs what, and what's done (tools/coverage_report.py)
+docs/contracts.md    the contracts: game-thread functions, nullable getters, how to check your code
+docs/crash-history.md  the bugs fixed in GWCA and GWToolbox++ since 2015, by cause
 test-data/Gw.exe     (git-ignored) the client the tests run against; never commit a client
 ```
 
@@ -48,6 +53,11 @@ llvm-mingw comes from `LLVM_MINGW_ROOT` or a GWToolboxpp checkout next to this o
   file's bytes, so we never follow a jmp into the other library's detour. The dll pins itself before its first hook and
   never unhooks: unhooking out of order would restore bytes another library has since hooked over.
 - **Lazy start.** Nothing is scanned or hooked until something needs it.
+- **Contracts.** The headers mark which functions need the game thread (`GWCA_GAME_THREAD`, checked by clang's
+  `-Wthread-safety`) and which getters can return null (`GWCA_NULLABLE`, checked by the static analyzer): the two
+  commonest causes of crashes in GWCA's history. Attributes only, so the ABI is unchanged. gwca_open's own sources build
+  with them, with libc++ hardening and stack canaries, and its game-thread exports note calls from other threads once
+  (OutputDebugString). See [docs/contracts.md](docs/contracts.md).
 - **StoC packets** must be intercepted by hooking the function that dispatches into the game server's handler table,
   not by swapping table entries as the original GWCA did. Measured in-game (2026-11-26, closed GWCA 4.13.1): the
   closed GWCA swaps one entry when the toolbox first registers a callback for that packet type and writes the game's
