@@ -77,6 +77,14 @@ namespace GWCAOpen {
                 const auto load = GW::Scanner::FindInRange("\xA1\x00\x00\x00\x00\x85\xC0", "x????xx", 0, found, found - anchor.range);
                 return load ? ReadAbsolute(load + 1) : 0;
             }
+            case Step::GlobalCompareBefore: {
+                const auto compare = GW::Scanner::FindInRange("\x83\x3D\x00\x00\x00\x00\x00", "xx????x", 0, found, found - anchor.range);
+                return compare ? ReadAbsolute(compare + 2) : 0;
+            }
+            case Step::ObjectLoadBefore: {
+                const auto load = GW::Scanner::FindInRange("\xB9\x00\x00\x00\x00\xE8", "x????x", 0, found, found - anchor.range);
+                return load ? ReadAbsolute(load + 1) : 0;
+            }
         }
         return 0;
     }

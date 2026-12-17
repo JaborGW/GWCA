@@ -10,9 +10,9 @@ namespace {
     using namespace GW::UI;
     using GWCAOpen::Step;
 
-    // `mov eax, [frames]` shortly before the FrMsg.cpp "frame" assertion.
+    // `mov ecx, frames; call` shortly before the FrMsg.cpp "frame" assertion: the frame array is the call's `this`.
     GWCA_LOOKUP(FrameArrayPointer, Data,
-                {.pattern = "FrMsg.cpp", .offset = -0x14, .step = Step::Deref, .message = "frame"});
+                {.pattern = "FrMsg.cpp", .step = Step::ObjectLoadBefore, .message = "frame", .range = 0x30});
 
     // The client's string hash, which frame labels are stored as. It comes in four variants sharing seed constants
     // (narrow/wide, case-sensitive or not); labels use the wide case-insensitive one: read a wchar, upper-case a-z.

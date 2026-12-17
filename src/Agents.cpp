@@ -19,12 +19,13 @@ namespace {
                  .mask = "x????x????xx????xxxxxx", .offset = 6, .step = Step::Deref});
 
     // The dialog senders are the two cases of a switch on the dialog's kind: `mov [ebx+..], ecx; mov ecx, [ebx+..];
-    // sub ecx, 0; jz gadget; sub ecx, 1; jnz; push eax; call SendAgentDialog; ...; push eax; call SendGadgetDialog`.
-    constexpr const char* dialog_switch =
-        "\x89\x4B\x00\x8B\x4B\x00\x83\xE9\x00\x74\x00\x83\xE9\x01\x0F\x85\x00\x00\x00\x00\x50\xE8\x00\x00\x00\x00\x83\xC4\x04\x5B\x8B\xE5\x5D\xC2\x04\x00\x50\xE8";
-    constexpr const char* dialog_switch_mask = "xx?xx?xxxx?xxxxx????xx????xxxxxxxxxxxx";
-    GWCA_LOOKUP(SendAgentDialogFunction, Function, {.pattern = dialog_switch, .mask = dialog_switch_mask, .offset = 0x15, .step = Step::NearCall});
-    GWCA_LOOKUP(SendGadgetDialogFunction, Function, {.pattern = dialog_switch, .mask = dialog_switch_mask, .offset = 0x25, .step = Step::NearCall});
+    // sub ecx, 0; jz gadget; sub ecx, 1; jnz; push eax; call SendAgentDialog; add esp, 4; pop ebx; mov esp, ebp;
+    // pop ebp; ret 4; push eax; call SendGadgetDialog`. One anchor per case, so a change in one leaves the other.
+    GWCA_LOOKUP(SendAgentDialogFunction, Function,
+                {.pattern = "\x89\x4B\x00\x8B\x4B\x00\x83\xE9\x00\x74\x00\x83\xE9\x01\x0F\x85\x00\x00\x00\x00\x50\xE8",
+                 .mask = "xx?xx?xxxx?xxxxx????xx", .offset = 0x15, .step = Step::NearCall});
+    GWCA_LOOKUP(SendGadgetDialogFunction, Function,
+                {.pattern = "\x83\xC4\x04\x5B\x8B\xE5\x5D\xC2\x04\x00\x50\xE8", .mask = "xxxxxxxxxxxx", .offset = 0x0B, .step = Step::NearCall});
 
     // ChangeTarget(target_id, auto_target_id), which asserts in AvSelect.cpp.
     GWCA_LOOKUP(ChangeTargetFunction, Function,

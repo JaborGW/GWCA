@@ -19,9 +19,10 @@ namespace {
     using namespace GW::Chat;
     using GWCAOpen::Step;
 
-    // Builds the outgoing message on the stack: `lea eax, [ebp-120h]; push eax; push 11Ch`.
+    // Builds the outgoing message (11Ch bytes) on the stack and sends it: `lea eax, [ebp-..]; push eax; push 11Ch; call`.
+    // The stack offset is masked: it moves whenever the function's locals change.
     GWCA_LOOKUP(SendChatFunction, Function,
-                {.pattern = "\x8D\x85\xE0\xFE\xFF\xFF\x50\x68\x1C\x01", .mask = "xxxxxxxxxx", .step = Step::FunctionStart});
+                {.pattern = "\x8D\x85\x00\x00\xFF\xFF\x50\x68\x1C\x01\x00\x00\xE8", .mask = "xx??xxxxxxxxx", .step = Step::FunctionStart});
 
     // The id of the edit control that has focus (0 = not typing). Compared right after the CtlEdit.cpp assertion:
     // `mov [esi+50h], edi; cmp reg, [focused]`. Masked: the struct offset (44h until 2026, then 50h) and the register

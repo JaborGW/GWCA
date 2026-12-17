@@ -6,14 +6,15 @@ namespace {
     GWCA_LOOKUP(BasePointer, Data,
                 {.pattern = "\x50\x6A\x0F\x6A\x00\xFF\x35", .mask = "xxxxxxx", .offset = 7, .step = GWCAOpen::Step::Deref});
 
-    // `mov eax, [s_context]` right before the assertion that it is set.
+    // `cmp [s_context], 0; je; push line` right before the assertion that it isn't set yet. Searched for, not a fixed
+    // offset: the push is 2 bytes while the assertion's line is below 80h, 5 bytes once it isn't.
     GWCA_LOOKUP(GameplayContextPointer, Data,
-                {.pattern = "\\Code\\Gw\\Ui\\Game\\GmContext.cpp", .offset = -0x9, .step = GWCAOpen::Step::Deref, .message = "!s_context"});
+                {.pattern = "\\Code\\Gw\\Ui\\Game\\GmContext.cpp", .step = GWCAOpen::Step::GlobalCompareBefore, .message = "!s_context", .range = 0x20});
 
-    // `cmp [s_scene], 0` right before the assertion: holds in every client since 2024-11. (The old +0x34 to the store
-    // after it broke in 2026-08, when the code between moved by two bytes.)
+    // `cmp [s_scene], 0` right before the assertion, the same shape. (The old +0x34 to the store after it broke in
+    // 2026-08, when the code between moved by two bytes.)
     GWCA_LOOKUP(PreGameContextPointer, Data,
-                {.pattern = "UiPregame.cpp", .offset = -0xC, .step = GWCAOpen::Step::Deref, .message = "!s_scene"});
+                {.pattern = "UiPregame.cpp", .step = GWCAOpen::Step::GlobalCompareBefore, .message = "!s_scene", .range = 0x20});
 
     template <typename T>
     T* Global(const GWCAOpen::Lookup& lookup)

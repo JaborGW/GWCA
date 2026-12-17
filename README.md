@@ -91,6 +91,9 @@ best evidence of how it will survive the next. What that history has shown so fa
 - **A second anchor** from a different part of the client is worth adding when it is genuinely independent.
 - **Offsets only inside the matched bytes.** To reach something further away, search for its shape from the anchor
   (a `refine` step with `FindInRange`: "the call after `push 8; push reg`", "the global in the next `cmp reg, [X]`").
+- **Don't count bytes across an assertion's `push line`:** it is 2 bytes while the line is below 80h and 5 bytes after
+  that, so an offset over it breaks when code is added above the assertion in its source file. Search for the shape
+  instead (`GlobalCompareBefore`, `ObjectLoadBefore`, `GlobalLoadBefore`).
 - **Shared assertions:** narrow them with `context` (bytes that must be at a fixed offset from the site, e.g. the
   `cmp ebx, ??; jae` before it) instead of the line number; `count` declares an anchor that must match N places.
 - **Constants beat code:** seed constants (the label hash), sizes and counts (the skill count after the skill table)

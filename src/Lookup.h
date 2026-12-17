@@ -26,6 +26,8 @@ namespace GWCAOpen {
         NearCall,      // follow the call/jmp at the anchor
         FunctionStart, // scan back from the anchor to the function's `push ebp; mov ebp, esp`
         GlobalLoadBefore, // the global of the nearest `mov eax, [global]; test eax, eax` within `range` bytes before
+        GlobalCompareBefore, // the global of the nearest `cmp dword [global], 0` within `range` bytes before
+        ObjectLoadBefore, // the object of the nearest `mov ecx, object; call` (a thiscall) within `range` bytes before
     };
 
     struct Anchor {
@@ -35,7 +37,7 @@ namespace GWCAOpen {
         Step step = Step::None;
         const char* message = nullptr;   // assertion message: makes this an assertion anchor
         uint32_t line = 0;               // assertion line, 0 = any
-        uint32_t range = 0xFF;           // how far FunctionStart / GlobalLoadBefore scan back
+        uint32_t range = 0xFF;           // how far FunctionStart and the ...Before steps scan back
         bool variant = false;            // one of several code shapes across client builds: absent in some is expected
         // Assertions only: keep just the sites where these bytes are found at site + context_offset. Narrows an
         // assertion shared by several functions down to one by its local code shape.

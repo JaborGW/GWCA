@@ -7,12 +7,13 @@
 namespace {
     using GWCAOpen::Step;
 
-    // UseItem is the first case of a switch on the item's type: `movzx eax, byte [eax+4]; add eax, -8; cmp eax, N;
-    // ja; movzx eax, [table]; jmp [table]; push reg; call UseItem`.
+    // UseItem asserts its argument in ItCliApi.cpp ("itemId"; the item table check after it is shared by five item
+    // functions). Second anchor, from its caller: UseItem is the first case of a switch on the item's type:
+    // `movzx eax, byte [eax+4]; add eax, -8; cmp eax, N; ja; movzx eax, [table]; jmp [table]; push reg; call UseItem`.
     GWCA_LOOKUP(UseItemFunction, Function,
+                {.pattern = "ItCliApi.cpp", .step = Step::FunctionStart, .message = "itemId", .range = 0x40},
                 {.pattern = "\x0F\xB6\x40\x04\x83\xC0\xF8\x83\xF8\x00\x0F\x87\x00\x00\x00\x00\x0F\xB6\x80\x00\x00\x00\x00\xFF\x24\x85\x00\x00\x00\x00\x00\xE8",
                  .mask = "xxxxxxxxx?xx????xxx????xxx?????x", .offset = 0x1F, .step = Step::NearCall});
-    // (Its ItCliApi.cpp assertions are shared by five item functions, so they can't anchor it.)
 
     using UseItem_pt = void(__cdecl*)(uint32_t item_id);
     UseItem_pt use_item_trampoline = nullptr;
