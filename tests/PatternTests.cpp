@@ -4,8 +4,11 @@
 //   gwca_pattern_tests <Gw.exe or folder of clients> ...
 //
 // Per lookup: it resolves, the result is the right kind (function start / .data pointer / .text address), and every
-// anchor matches exactly once and leads to the same address. A broken or ambiguous anchor is a warning while another
-// anchor still resolves (the lookup works, but has lost its redundancy); a lookup nothing resolves fails.
+// anchor matches as many places as it declares (once, by default) and leads to the same address. An anchor matching more
+// places resolves to nothing, as in the dll. A broken or ambiguous anchor is a warning while another anchor still
+// resolves (the lookup works, but has lost its redundancy); a lookup nothing resolves fails.
+//
+// A folder is searched for Gw.exe and GwNNNNN.exe, so dated backup folders and a collection of builds both work.
 #include "GWCA_All.h"
 #include "Internal.h"
 #include "Lookup.h"
@@ -64,6 +67,12 @@ namespace {
                 }
             }
             detail = "nothing resolves";
+            for (size_t i = 0; i < std::size(lookup.anchors); ++i) {
+                const auto& anchor = lookup.anchors[i];
+                if (anchor.pattern) {
+                    detail += ", anchor " + std::to_string(i + 1) + ": " + std::to_string(CountAnchor(anchor)) + " matches (expected " + std::to_string(anchor.count) + ")";
+                }
+            }
             return Status::Failed;
         }
         if (!IsKind(lookup.kind, result)) {
@@ -146,8 +155,13 @@ int main(int argc, char** argv)
         const std::filesystem::path path = argv[i];
         if (std::filesystem::is_directory(path)) {
             for (const auto& entry : std::filesystem::recursive_directory_iterator(path)) {
-                if (entry.path().filename() == "Gw.exe") clients.push_back(entry.path());
+                // Gw.exe in dated backup folders, GwNNNNN.exe in a collection of builds.
+                const auto name = entry.path().filename().wstring();
+                if (entry.is_regular_file() && name.size() >= 6 && _wcsnicmp(name.c_str(), L"Gw", 2) == 0 && _wcsicmp(name.c_str() + name.size() - 4, L".exe") == 0) {
+                    clients.push_back(entry.path());
+                }
             }
+            std::ranges::sort(clients);
         }
         else {
             clients.push_back(path);

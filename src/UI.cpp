@@ -14,10 +14,13 @@ namespace {
     using namespace GW::UI;
     using GWCAOpen::Step;
 
-    // The client's SendUIMessage checks the message id and tail-calls the dispatcher. (Its FrApi.cpp assertion,
-    // "msgId >= FRAME_MSG_EX", is shared by three functions, so it can't be an anchor without the line number.)
+    // The client's SendUIMessage checks the message id and tail-calls the dispatcher. Its FrApi.cpp assertion,
+    // "msgId >= FRAME_MSG_EX", is shared by three functions; SendUIMessage's is the one followed by that tail call
+    // (`call assert; pop ebp; ret; mov [ebp+8], eax; pop ebp; jmp`). The tail call alone isn't enough: builds
+    // 38219-38291 have a second function ending that way, and the first match was the wrong one.
     GWCA_LOOKUP(SendUIMessageFunction, Function,
-                {.pattern = "\xE8\x00\x00\x00\x00\x5D\xC3\x89\x45\x08\x5D\xE9", .mask = "x????xxxxxxx", .step = Step::FunctionStart});
+                {.pattern = "FrApi.cpp", .step = Step::FunctionStart, .message = "msgId >= FRAME_MSG_EX",
+                 .context = "\xE8\x00\x00\x00\x00\x5D\xC3\x89\x45\x08\x5D\xE9", .context_mask = "x????xxxxxxx", .context_offset = 10});
 
     // Validates an encoded string and queues it for decoding; calls back with the decoded text.
     GWCA_LOOKUP(ValidateAsyncDecodeStrFunction, Function,

@@ -74,9 +74,12 @@ global loaded just before). `gwca_pattern_tests <Gw.exe or folder>` maps each cl
 every lookup: it resolves, it's the right kind, and every anchor matches exactly once and agrees.
 
 **Every lookup you add or change gets this coverage automatically, and must pass on every client in the backups**
-(`gwca_pattern_tests D:\Spiele\gwclientbackup`), not just the current one: how a pattern survived past updates is the
+(`gwca_pattern_tests <folder>` finds `Gw.exe` and `GwNNNNN.exe` in it), not just the current one: how a pattern survived past updates is the
 best evidence of how it will survive the next. What that history has shown so far:
 
+- **An anchor resolves only where it matches as often as declared** (once, by default). A short pattern that an
+  update makes ambiguous then fails cleanly instead of resolving to whichever match comes first: SendUIMessage's
+  tail-call pattern matched a second function in builds 38219-38291, and the first match was the wrong one.
 - **Anchor on assertions where you can.** File paths change case between builds (`frapi.cpp` became `FrApi.cpp`),
   so assertion files are matched case-insensitively; messages are stable. Line numbers aren't: leave them out, and if
   a message is shared by several functions it can't be an anchor.

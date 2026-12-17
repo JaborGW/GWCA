@@ -50,12 +50,14 @@ namespace GWCAOpen {
         if (!anchor.pattern) {
             return 0;
         }
+        // An anchor that matches more (or fewer) places than declared resolves to nothing: taking the first match
+        // hooked the wrong function when an update added a second one (SendUIMessage, builds 38219-38291).
         uintptr_t found = 0;
         if (anchor.message) {
             const auto sites = FilteredAssertionSites(anchor);
-            found = sites.empty() ? 0 : sites.front();
+            found = sites.size() == anchor.count ? sites.front() : 0;
         }
-        else {
+        else if (CountMatches(anchor.pattern, anchor.mask, GW::Section_TEXT) == anchor.count) {
             found = GW::Scanner::Find(anchor.pattern, anchor.mask, 0, GW::Section_TEXT);
         }
         if (!found) {
